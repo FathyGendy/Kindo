@@ -2,6 +2,7 @@
 
 # Kindo — Kindness, Made Visible
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-kindo.runasp.net-blue?style=for-the-badge)](https://kindo.runasp.net/)
 [![GitHub](https://img.shields.io/badge/GitHub-FathyGendy%2FKindo-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/FathyGendy/Kindo)
 [![.NET 9](https://img.shields.io/badge/.NET-9.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core-MVC-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://learn.microsoft.com/aspnet/core/)
