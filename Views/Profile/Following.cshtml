@@ -1,0 +1,78 @@
+@model List<Kindo.ViewModels.UserSummaryViewModel>
+@{
+    ViewData["Title"] = $"People followed by {ViewBag.TargetUserDisplayName}";
+}
+
+<div class="container py-5">
+    <div class="header-section mb-5 animate-fade-in">
+        <a asp-action="Index" asp-route-userId="@ViewBag.TargetUserId" class="btn-back mb-3 d-inline-flex align-items-center gap-2">
+            <i data-lucide="arrow-left"></i> Back to Profile
+        </a>
+        <h1 class="display-5 fw-bold">People followed by <span class="text-primary-accent">@ViewBag.TargetUserDisplayName</span></h1>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="user-list-grid">
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5 bg-light rounded-4">
+                <i data-lucide="users" class="text-muted mb-3" style="width: 48px; height: 48px;"></i>
+                <p class="text-muted">No people followed yet.</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var user in Model)
+            {
+                <div class="user-card animate-fade-in">
+                    <div class="user-card-content">
+                        <img src="@(string.IsNullOrWhiteSpace(user.AvatarUrl) ? "/images/default-avatar.svg" : user.AvatarUrl)" alt="@user.DisplayName" class="user-avatar" onerror="this.onerror=null;this.src='/images/default-avatar.svg';" />
+                        <div class="user-info">
+                            <h3 class="user-name">@user.DisplayName</h3>
+                            <a asp-action="Index" asp-route-userId="@user.UserId" class="btn-profile-link">View Profile</a>
+                        </div>
+                    </div>
+                    @if (user.UserId != (ViewContext.HttpContext.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))
+                    {
+                        <form asp-action="ToggleFollow" method="post">
+                            <input type="hidden" name="userId" value="@user.UserId" />
+                            <button type="submit" class="btn-follow-toggle @(user.IsFollowing ? "btn-unfollow" : "btn-follow")">
+                                @(user.IsFollowing ? "Unfollow" : "Follow")
+                            </button>
+                        </form>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>
+
+<style>
+    .text-primary-accent { color: #f59e0b; }
+    .btn-back { color: #64748b; text-decoration: none; font-weight: 600; transition: color 0.2s; }
+    .btn-back:hover { color: #0f172a; }
+    .btn-back svg { width: 18px; height: 18px; display: inline-block; vertical-align: middle; }
+
+    .user-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem; }
+    .user-card { background: var(--surface); border-radius: 20px; padding: 1.5rem; border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; transition: transform 0.2s, box-shadow 0.2s; }
+    .user-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+    
+    .user-card-content { display: flex; align-items: center; gap: 1rem; }
+    .user-avatar { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #f8fafc; }
+    .user-name { font-size: 1.15rem; font-weight: 700; margin: 0; color: #0f172a; }
+    .btn-profile-link { font-size: 0.9rem; color: #f59e0b; text-decoration: none; font-weight: 600; }
+    .btn-profile-link:hover { text-decoration: underline; }
+
+    .btn-follow-toggle { padding: 0.5rem 1.25rem; border-radius: 100px; font-weight: 600; border: none; transition: all 0.2s; }
+    .btn-follow { background: #f59e0b; color: white; }
+    .btn-follow:hover { background: #d97706; }
+    .btn-unfollow { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+    .btn-unfollow:hover { background: #e2e8f0; color: #0f172a; }
+
+    .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>

@@ -1,0 +1,308 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Log In";
+}
+
+<style>
+    /* 1. Immersive Background Wrapper */
+    .glass-wrapper {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        background-color: var(--background); /* Site background */
+        padding: 2rem 15px;
+    }
+
+    /* 2. Animated Background Orbs (Using Kindo Orange/Yellow) */
+    .shape-blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(70px);
+        z-index: 1;
+        opacity: 0.6;
+        animation: floatOrb 8s ease-in-out infinite;
+    }
+
+    .blob-1 {
+        top: 10%;
+        left: 20%;
+        width: 350px;
+        height: 350px;
+        background: linear-gradient(135deg, #ffc107, #ffb75e);
+    }
+
+    .blob-2 {
+        bottom: 10%;
+        right: 20%;
+        width: 400px;
+        height: 400px;
+        background: linear-gradient(135deg, #ed8f03, #f0a500);
+        animation-delay: -4s; /* Offset animation */
+    }
+
+    @@keyframes floatOrb {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-30px) scale(1.05); }
+    }
+
+    /* 3. The Frosted Glass Card */
+    .glass-card {
+        position: relative;
+        z-index: 10;
+        width: 100%;
+        max-width: 420px;
+        background: rgba(255, 255, 255, 0.65); /* Semi-transparent white */
+        backdrop-filter: blur(20px); /* The Frosted Glass effect */
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        border-radius: 24px;
+        padding: 3rem 2.5rem;
+        box-shadow: 0 25px 45px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 4. Typography & Headers */
+    .glass-card h2 {
+        font-weight: 800;
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+        font-size: 2rem;
+    }
+
+    .glass-card p.subtitle {
+        color: #6b7280;
+        font-size: 0.95rem;
+        margin-bottom: 2rem;
+    }
+
+    /* 5. Sleek Minimalist Inputs */
+    .glass-input-group {
+        margin-bottom: 1.25rem;
+        text-align: left;
+    }
+
+    .glass-input {
+        width: 100%;
+        padding: 0.85rem 1.2rem;
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 12px;
+        font-size: 1rem;
+        color: #1f2937;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        transition: all 0.3s ease;
+    }
+
+    .glass-input::placeholder {
+        color: #9ca3af;
+    }
+
+    .glass-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: #ffffff;
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.15);
+    }
+
+    /* 6. Remember Me & Links */
+    .glass-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.75rem;
+        font-size: 0.9rem;
+    }
+
+    .glass-link {
+        color: var(--primary);
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .glass-link:hover {
+        color: var(--primary-hover);
+        text-decoration: underline;
+    }
+
+    /* Custom Checkbox */
+    .glass-checkbox {
+        accent-color: var(--primary);
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+        transform: translateY(2px);
+    }
+
+    /* 7. The Fixed, High-Contrast Button */
+    .glass-btn {
+        width: 100%;
+        padding: 0.9rem;
+        background: linear-gradient(to right, #FCD34D, var(--primary));
+        color: #ffffff !important; /* Forces white text so it never disappears */
+        border: none;
+        border-radius: 12px;
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(245, 158, 11, 0.30);
+        transition: all 0.3s ease;
+    }
+
+    .glass-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 25px rgba(245, 158, 11, 0.45);
+        filter: brightness(1.05);
+    }
+
+    .glass-btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.85;
+        transform: none;
+        filter: none;
+    }
+
+    /* 8. Footer Divider */
+    .glass-footer {
+        margin-top: 2rem;
+        text-align: center;
+        font-size: 0.95rem;
+        color: #6b7280;
+    }
+
+    /* 9. Password toggle */
+    .password-wrap { position: relative; }
+    .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        transform: translateY(-50%);
+        border: 1px solid rgba(255, 255, 255, 0.65);
+        background: rgba(255, 255, 255, 0.85);
+        border-radius: 10px;
+        padding: 0.35rem 0.55rem;
+        cursor: pointer;
+        color: #4b5563;
+        font-weight: 800;
+        line-height: 1;
+        transition: all 0.2s ease;
+    }
+    .password-toggle:hover { border-color: rgba(245, 158, 11, 0.35); color: #1f2937; }
+    .password-toggle:focus { outline: none; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.12); }
+
+    /* Validation summary (short, professional, no bullets) */
+    .auth-alert {
+        text-align: left;
+        background: rgba(239, 68, 68, 0.08);
+        border: 1px solid rgba(239, 68, 68, 0.22);
+        color: #b91c1c;
+        border-radius: 14px;
+        padding: 0.75rem 0.9rem;
+        margin: 0 0 1rem 0;
+        font-size: 0.9rem;
+        font-weight: 650;
+    }
+
+    .auth-alert.validation-summary-valid {
+        display: none;
+    }
+
+    .auth-alert ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .auth-alert li {
+        margin: 0;
+    }
+</style>
+
+<div class="glass-wrapper">
+    <div class="shape-blob blob-1"></div>
+    <div class="shape-blob blob-2"></div>
+
+    <div class="glass-card text-center">
+        
+        <h2>Welcome Back</h2>
+        <p class="subtitle">Log in to continue your journey.</p>
+
+        <div asp-validation-summary="ModelOnly" class="auth-alert"></div>
+
+        <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+            
+            <div class="glass-input-group">
+                <input asp-for="Email" class="glass-input" placeholder="Email Address" autocomplete="email" inputmode="email" spellcheck="false" autofocus />
+                <span asp-validation-for="Email" class="text-danger small mt-1 d-block px-1"></span>
+            </div>
+            
+            <div class="glass-input-group">
+                <div class="password-wrap">
+                    <input asp-for="Password" type="password" class="glass-input" placeholder="Password" autocomplete="current-password" />
+                    <button type="button" class="password-toggle" data-toggle-password aria-label="Show password" aria-pressed="false">
+                        Show
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="text-danger small mt-1 d-block px-1"></span>
+            </div>
+            
+            <div class="glass-actions">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: #4b5563; margin: 0;">
+                        <input asp-for="RememberMe" class="glass-checkbox" />
+                        <span>@Html.DisplayNameFor(m => m.RememberMe)</span>
+                    </label>
+                    <small style="color: #6b7280;">Keeps you signed in on this device.</small>
+                </div>
+                
+                <a asp-action="ForgotPassword" class="glass-link">Forgot password?</a>
+            </div>
+            
+            <button type="submit" class="glass-btn" data-login-submit>
+                Log In
+            </button>
+        </form>
+
+        <div class="glass-footer">
+            Don't have an account? <br/>
+            <a asp-action="Register" class="glass-link" style="font-size: 1.05rem; display: inline-block; margin-top: 0.5rem;">
+                Join the Ripple
+            </a>
+        </div>
+        
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            const toggleBtn = document.querySelector('[data-toggle-password]');
+            const passwordInput = document.getElementById('Password');
+            if (toggleBtn && passwordInput) {
+                toggleBtn.addEventListener('click', () => {
+                    const isHidden = passwordInput.type === 'password';
+                    passwordInput.type = isHidden ? 'text' : 'password';
+                    toggleBtn.textContent = isHidden ? 'Hide' : 'Show';
+                    toggleBtn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+                    toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+                });
+            }
+
+            const form = document.querySelector('form[asp-action="Login"], form[action*="/Auth/Login"], form');
+            const submitBtn = document.querySelector('[data-login-submit]');
+            if (form && submitBtn) {
+                form.addEventListener('submit', () => {
+                    submitBtn.disabled = true;
+                    if (!reduceMotion) submitBtn.style.transform = 'none';
+                    submitBtn.textContent = 'Logging in…';
+                });
+            }
+        })();
+    </script>
+}

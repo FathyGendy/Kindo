@@ -1,0 +1,52 @@
+# Build outputs
+bin/
+obj/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# VS / Rider / OS
+.vs/
+.idea/
+.vscode/
+_Dependencies/
+
+# Logs
+*.log
+
+# ASP.NET Core secrets / local settings
+secrets.json
+appsettings.*.json
+!appsettings.json
+!appsettings.Development.json.example
+
+# Uploaded / user content
+wwwroot/uploads/
+
+# Local databases / backups
+*.mdf
+*.ldf
+*.bak
+*.db
+*.sqlite
+*.sqlite3
+
+# Certificates / keys
+*.pfx
+*.snk
+*.pem
+*.key
+*.cer
+*.crt
+
+# Publish / packages / artifacts
+artifacts/publish/
+artifacts/**/*.zip
+artifacts/kindo-deploy.zip
+
+# Planning docs (keep local)
+task.md
+implementation_plan.md

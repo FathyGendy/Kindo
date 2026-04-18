@@ -1,0 +1,90 @@
+@{
+    var isGlobal = ViewBag.IsGlobal == true;
+    var title = isGlobal ? "Global Impact Map" : "Your Impact Map";
+    ViewData["Title"] = title;
+}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>@title</h2>
+    @if (!isGlobal)
+    {
+        <a asp-controller="Profile" asp-action="Index" asp-route-userId="@ViewBag.UserId" class="btn btn-outline">
+            <i data-lucide="arrow-left"></i> Back to Profile
+        </a>
+    }
+</div>
+
+<p class="text-muted mb-4">
+    Real-time kindness map. Locations are resolved based on city and country data.
+</p>
+
+<div id="impact-map-container" style="height: 600px; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow); z-index: 1;"></div>
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const isGlobal = @(isGlobal ? "true" : "false");
+            const userId = '@(ViewBag.UserId)';
+            const endpoint = isGlobal ? '/api/ImpactMapApi/Global' : `/api/ImpactMapApi/${userId}`;
+
+            // Set initial view to a neutral world view
+            const map = L.map('impact-map-container', { attributionControl: true }).setView([20, 0], 2);
+            map.attributionControl.setPrefix(false);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+                attribution: 'Kindness Map',
+                subdomains: 'abcd',
+                maxZoom: 20
+            }).addTo(map);
+
+            try {
+                const response = await fetch(endpoint);
+                const locations = await response.json();
+                
+                // Process each location
+                for (const loc of locations) {
+                    const query = `${loc.city}, ${loc.country}`;
+                    
+                    // Call a free Geocoding API (Nominatim) to get real coordinates
+                    try {
+                        const geoResponse = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`);
+                        const geoData = await geoResponse.json();
+
+                        if (geoData && geoData.length > 0) {
+                            const lat = geoData[0].lat;
+                            const lon = geoData[0].lon;
+                            
+                            const radius = Math.min(Math.max(loc.count * 5, 10), 40);
+                            
+                            const marker = L.circleMarker([lat, lon], {
+                                color: '#F59E0B',
+                                fillColor: '#F59E0B',
+                                fillOpacity: 0.5,
+                                radius: radius
+                            }).addTo(map);
+                            
+                            marker.bindPopup(`
+                                <div style="text-align: center; font-family: sans-serif;">
+                                    <strong style="color: #F59E0B; font-size: 1.1rem;">${loc.city}</strong><br/>
+                                    <span style="color: var(--text-muted);">${loc.country}</span><br/>
+                                    <div style="margin-top: 5px; font-weight: 800;">${loc.count} Kindos Shared</div>
+                                </div>
+                            `);
+                        }
+                    } catch (geoErr) {
+                        console.warn(`Could not find coordinates for ${query}`);
+                    }
+                    
+                    // Small delay to respect OpenStreetMap usage limits
+                    await new Promise(r => setTimeout(r, 200));
+                }
+                
+            } catch (err) {
+                console.error("Map data error", err);
+            }
+        });
+    </script>
+}

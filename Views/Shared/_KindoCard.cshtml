@@ -1,0 +1,182 @@
+@model Kindo.ViewModels.KindoViewModel
+
+<div class="kindo-card animate-fade-in" id="kindo-card-@Model.Id">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="user-info" style="display: flex; align-items: center; gap: 10px;">
+            @if (!Model.IsAnonymous && !string.IsNullOrEmpty(Model.AuthorAvatarUrl))
+            {
+                <a asp-controller="Profile" asp-action="Index" asp-route-userId="@Model.AuthorId" style="text-decoration: none; flex-shrink: 0;">
+                    <img src="@Model.AuthorAvatarUrl" alt="@Model.AuthorName" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border);" />
+                </a>
+            }
+            else
+            {
+                <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--background); display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 2px solid var(--border);">
+                    <i data-lucide="user" style="width: 18px; height: 18px; color: #94a3b8;"></i>
+                </div>
+            }
+            <div style="min-width: 0;">
+                @if (!Model.IsAnonymous && !string.IsNullOrEmpty(Model.AuthorId))
+                {
+                    <a asp-controller="Profile" asp-action="Index" asp-route-userId="@Model.AuthorId" style="text-decoration: none; color: inherit;">
+                        <div style="font-weight: 700; font-size: 0.9rem; line-height: 1.2;">@Model.AuthorName</div>
+                    </a>
+                }
+                else
+                {
+                    <div style="font-weight: 700; font-size: 0.9rem; line-height: 1.2;">Anonymous Ripple</div>
+                }
+                <div style="color: var(--text-muted); font-size: 0.75rem; display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
+                    <span>@Model.PostedAt.ToString("MMM dd")</span>
+                    @if (!string.IsNullOrEmpty(Model.City))
+                    {
+                        <span>&middot; @Model.City, @Model.Country</span>
+                    }
+                    @if (Model.Visibility == "FollowersOnly")
+                    {
+                        <span>&middot; <i data-lucide="users" style="width: 12px; height: 12px; vertical-align: middle;"></i></span>
+                    }
+                    else if (Model.Visibility == "OnlyMe")
+                    {
+                        <span>&middot; <i data-lucide="lock" style="width: 12px; height: 12px; vertical-align: middle;"></i></span>
+                    }
+                </div>
+            </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+            @if (Model.ParentKindoId.HasValue)
+            {
+                <div class="inspiration-badge" title="Inspired by another">
+                    <i data-lucide="zap" style="width: 13px;" aria-hidden="true"></i> Inspired
+                </div>
+            }
+            <div class="kindo-menu-wrapper" style="position: relative;">
+                <button class="kindo-menu-btn" onclick="toggleKindoMenu(@Model.Id)" style="background: none; border: none; cursor: pointer; padding: 6px; border-radius: 50%; color: var(--text-muted); transition: all 0.15s; display: flex; align-items: center;">
+                    <i data-lucide="more-horizontal" style="width: 18px; height: 18px;"></i>
+                </button>
+                <div id="kindo-menu-@Model.Id" class="kindo-dropdown" style="display: none; position: absolute; right: 0; top: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); min-width: 180px; z-index: 50; overflow: hidden;">
+                    <button class="kindo-dropdown-item" onclick="toggleSaveKindo(@Model.Id, this)" style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 16px; border: none; background: none; cursor: pointer; font-size: 0.85rem; color: var(--text-main); transition: background 0.15s;">
+                        <i data-lucide="@(Model.IsSavedByCurrentUser ? "bookmark-minus" : "bookmark-plus")" style="width: 16px; height: 16px;"></i>
+                        <span>@(Model.IsSavedByCurrentUser ? "Unsave" : "Save Kindo")</span>
+                    </button>
+                    @if (Model.CurrentUserId == Model.AuthorId && !string.IsNullOrEmpty(Model.AuthorId))
+                    {
+                        <a asp-controller="Kindos" asp-action="Edit" asp-route-id="@Model.Id" class="kindo-dropdown-item" style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; text-decoration: none; font-size: 0.85rem; color: var(--text-main); transition: background 0.15s;">
+                            <i data-lucide="pencil" style="width: 16px; height: 16px;"></i>
+                            <span>Edit Kindo</span>
+                        </a>
+                    }
+                    <a asp-controller="Kindos" asp-action="Detail" asp-route-id="@Model.Id" class="kindo-dropdown-item" style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; text-decoration: none; font-size: 0.85rem; color: var(--text-main); transition: background 0.15s;">
+                        <i data-lucide="external-link" style="width: 16px; height: 16px;"></i>
+                        <span>View Details</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body" style="padding: 0.5rem 0 0 0;">
+        <h3 style="margin: 0 0 0.25rem 0; font-size: 1rem;">
+            <a asp-controller="Kindos" asp-action="Detail" asp-route-id="@Model.Id" style="text-decoration: none; color: var(--text-main);">@Model.Title</a>
+        </h3>
+        @{
+            var words = string.IsNullOrEmpty(Model.Description) ? new string[0] : Model.Description.Split(new[] { ' ', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            bool isLongText = words.Length > 50;
+            string shortText = isLongText ? string.Join(" ", words.Take(50)) + "..." : Model.Description;
+        }
+        <div class="kindo-description-container" style="margin: 0 0 0.75rem 0;">
+            <p class="kindo-description" style="color: var(--text-muted); font-size: 0.95rem; margin: 0; line-height: 1.5; white-space: pre-wrap;"><span class="short-text">@shortText</span>@if(isLongText){<span class="full-text" style="display: none;">@Model.Description</span><button class="read-more-btn" onclick="window.toggleReadMore(this)" style="background: none; border: none; padding: 0; color: var(--secondary); font-weight: 600; cursor: pointer; font-size: 0.85rem; margin-top: 4px; display: inline-block; margin-left: 5px;">Read more</button>}</p>
+        </div>
+        @if (Model.MediaUrls.Any())
+        {
+            var mediaCount = Model.MediaUrls.Count;
+            <div class="media-gallery count-@Math.Min(mediaCount, 4)" style="border-radius: 12px; overflow: hidden; margin-bottom: 0.75rem; display: grid; gap: 4px;">
+                @for (int i = 0; i < mediaCount; i++)
+                {
+                    if (i >= 4) break;
+
+                    var media = Model.MediaUrls[i];
+                    var ext = System.IO.Path.GetExtension(media).ToLowerInvariant();
+                    var isVideo = ext == ".mp4" || ext == ".webm" || ext == ".ogg";
+                    var canOpen = media.StartsWith("/", StringComparison.Ordinal) || media.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || media.StartsWith("http://", StringComparison.OrdinalIgnoreCase);
+                    bool isLastVisibleItemAndHasMore = (i == 3 && mediaCount > 4);
+
+                    <div class="media-item" style="position: relative; width: 100%; height: 100%; min-height: 200px; display: flex; align-items: center; justify-content: center; background: #000;">
+                        @if (isVideo)
+                        {
+                            <video controls style="width: 100%; height: 100%; object-fit: cover;">
+                                <source src="@media" type="video/@ext.TrimStart('.')" />
+                            </video>
+                        }
+                        else
+                        {
+                            if (canOpen)
+                            {
+                                <a href="@media" target="_blank" rel="noopener noreferrer" style="display: block; width: 100%; height: 100%;">
+                                    <img src="@media" alt="Kindo media" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; cursor: pointer; display: block;" />
+                                </a>
+                            }
+                            else
+                            {
+                                <img src="@media" alt="Kindo media" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
+                            }
+                        }
+
+                        @if (isLastVisibleItemAndHasMore)
+                        {
+                            <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; font-weight: 700; cursor: pointer;" onclick="alert('Open Lightbox to see all @mediaCount media files')">
+                                +@(mediaCount - 4)
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+
+        @if (Model.Tags.Any())
+        {
+            <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 0.5rem;">
+                @foreach (var tag in Model.Tags)
+                {
+                    <a asp-controller="Kindos" asp-action="Feed" asp-route-tagFilter="@tag" style="color: var(--secondary); font-weight: 600; text-decoration: none; font-size: 0.85rem;">#@tag</a>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="card-footer" style="padding: 0.5rem 0 0 0; border-top: 1px solid var(--border); margin-top: 0.5rem;">
+        <div style="display: flex; gap: 6px;">
+            <button class="reaction-pill @(Model.UserHasReactedPlantedSeed ? "active-seed" : "")" 
+                    onclick="toggleReaction(this, @Model.Id, 'PlantedSeed')"
+                    title="This planted a seed of kindness"
+                    aria-label="This planted a seed of kindness"
+                    data-reaction="PlantedSeed">
+                <i data-lucide="sprout" aria-hidden="true"></i>
+                <span class="count">@Model.PlantedSeedCount</span>
+            </button>
+
+            <button class="reaction-pill @(Model.UserHasReactedMovedMe ? "active-heart" : "")" 
+                    onclick="toggleReaction(this, @Model.Id, 'MovedMe')"
+                    title="This moved me emotionally"
+                    aria-label="This moved me emotionally"
+                    data-reaction="MovedMe">
+                <i data-lucide="heart" aria-hidden="true"></i>
+                <span class="count">@Model.MovedMeCount</span>
+            </button>
+
+            <button class="reaction-pill @(Model.UserHasReactedWillDoThis ? "active-fire" : "")" 
+                    onclick="toggleReaction(this, @Model.Id, 'WillDoThis')"
+                    title="I will do this too!"
+                    aria-label="I will do this too!"
+                    data-reaction="WillDoThis">
+                <i data-lucide="flame" aria-hidden="true"></i>
+                <span class="count">@Model.WillDoThisCount</span>
+            </button>
+
+            <a asp-controller="Kindos" asp-action="Detail" asp-route-id="@Model.Id" class="reaction-pill" title="View comments" aria-label="View comments" style="text-decoration: none;">
+                <i data-lucide="message-circle" aria-hidden="true"></i>
+                <span class="count">@Model.CommentCount</span>
+            </a>
+        </div>
+    </div>
+</div>

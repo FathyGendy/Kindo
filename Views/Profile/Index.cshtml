@@ -1,0 +1,179 @@
+@model Kindo.ViewModels.ProfileViewModel
+@{
+    ViewData["Title"] = Model.DisplayName;
+}
+
+<style>
+    .profile-container { max-width: 800px; margin: 0 auto; padding-bottom: 4rem; animation: fadeIn 0.4s ease; }
+    .profile-hero { height: 220px; background: linear-gradient(135deg, var(--primary), var(--primary-accent)); border-radius: 20px; position: relative; margin-bottom: 100px; }
+    .profile-avatar-wrapper { position: absolute; bottom: -80px; left: 50%; transform: translateX(-50%); width: 160px; height: 160px; border-radius: 50%; border: 6px solid var(--background); background: var(--background); box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden; z-index: 10; }
+    .profile-avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-header-info { text-align: center; margin-bottom: 2rem; }
+    .profile-name { font-size: 2rem; font-weight: 800; margin-bottom: 0.25rem; letter-spacing: -0.5px; }
+    .profile-joined { color: var(--text-muted); font-size: 0.95rem; font-weight: 500; }
+    .profile-bio { margin-top: 0.75rem; color: var(--text); font-size: 1rem; font-weight: 500; line-height: 1.5; }
+    .profile-location { margin-top: 0.35rem; color: var(--text-muted); font-size: 0.95rem; font-weight: 600; }
+    .profile-actions { display: flex; justify-content: center; gap: 1rem; margin-top: 1.5rem; }
+    
+    .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; background: var(--surface); border-radius: 16px; padding: 1.5rem; box-shadow: var(--shadow-sm); margin-bottom: 3rem; text-align: center; }
+    .stat-item { padding: 0.5rem; border-radius: 12px; transition: background 0.2s ease; text-decoration: none; color: inherit; display: flex; flex-direction: column; justify-content: center; }
+    a.stat-item:hover { background: var(--background); transform: translateY(-2px); }
+    .stat-value { font-size: 1.5rem; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .stat-label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 0.25rem; }
+
+    .section-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; }
+    
+    .trophy-case { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1.5rem; margin-bottom: 4rem; }
+    .badge-card { background: var(--surface); border-radius: 16px; padding: 1.5rem 1rem; text-align: center; box-shadow: var(--shadow-sm); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); border: 1px solid transparent; }
+    .badge-card:hover { transform: translateY(-5px) scale(1.02); border-color: var(--primary); box-shadow: var(--shadow-md); }
+    .badge-icon-wrapper { width: 56px; height: 56px; border-radius: 50%; background: var(--background); margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; position: relative; }
+    /* Golden glow for badges */
+    .badge-icon-wrapper::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: linear-gradient(135deg, gold, transparent, orange); z-index: 0; opacity: 0.4; }
+    .badge-icon-wrapper i { z-index: 1; color: var(--primary); width: 28px; height: 28px; }
+    .badge-name { font-weight: 800; font-size: 0.9rem; margin-bottom: 0.25rem; line-height: 1.3; }
+    .badge-date { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+
+    .empty-state { text-align: center; padding: 4rem 2rem; background: var(--surface); border-radius: 16px; border: 2px dashed var(--border); color: var(--text-muted); }
+    .empty-state i { width: 48px; height: 48px; margin-bottom: 1rem; color: var(--border); }
+    
+    @@media (max-width: 600px) {
+        .stats-bar { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+        .profile-hero { margin-bottom: 80px; height: 160px; }
+        .profile-avatar-wrapper { width: 120px; height: 120px; bottom: -60px; }
+        .trophy-case { grid-template-columns: repeat(2, 1fr); }
+    }
+</style>
+
+<div class="profile-container">
+    
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger" style="margin-bottom: 1rem; border-radius: 12px; font-weight: 600;">@TempData["Error"]</div>
+    }
+
+    <div class="profile-hero">
+        <div class="profile-avatar-wrapper">
+             @if (!string.IsNullOrEmpty(Model.AvatarUrl))
+             {
+                 <img src="@Model.AvatarUrl" alt="@Model.DisplayName" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div style="display: none; width: 100%; height: 100%; align-items: center; justify-content: center; background: var(--surface); color: var(--primary); font-size: 3.5rem; font-weight: 800; text-transform: uppercase;">
+                     @(string.IsNullOrEmpty(Model.DisplayName) ? "?" : Model.DisplayName.Substring(0, 1))
+                 </div>
+             }
+             else
+             {
+                 <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: var(--surface); color: var(--primary); font-size: 3.5rem; font-weight: 800; text-transform: uppercase;">
+                     @(string.IsNullOrEmpty(Model.DisplayName) ? "?" : Model.DisplayName.Substring(0, 1))
+                 </div>
+             }
+        </div>
+    </div>
+
+    <div class="profile-header-info">
+        <h1 class="profile-name">@Model.DisplayName</h1>
+        <div class="profile-joined">Member since @Model.JoinedAt.ToString("MMMM yyyy")</div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Bio))
+        {
+            <div class="profile-bio">@Model.Bio</div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.City) || !string.IsNullOrWhiteSpace(Model.Country))
+        {
+            var locationText = string.IsNullOrWhiteSpace(Model.City)
+                ? Model.Country
+                : (string.IsNullOrWhiteSpace(Model.Country) ? Model.City : $"{Model.City}, {Model.Country}");
+            <div class="profile-location">@locationText</div>
+        }
+        
+        <div class="profile-actions">
+            @if (Model.IsCurrentUser) {
+                <a asp-action="Edit" class="btn btn-primary" style="padding: 0.5rem 1.5rem; border-radius: 50px;">
+                    <i data-lucide="edit-3" style="width: 16px; height: 16px; margin-right: 6px;"></i> Edit Profile
+                </a>
+                <a asp-action="Settings" class="btn btn-outline" style="padding: 0.5rem 1.5rem; border-radius: 50px;">
+                    <i data-lucide="settings" style="width: 16px; height: 16px; margin-right: 6px;"></i> Settings
+                </a>
+            } else {
+                <form asp-controller="Profile" asp-action="ToggleFollow" method="post" style="display:inline;">
+                    <input type="hidden" name="userId" value="@Model.UserId" />
+                    <button type="submit" class="btn @(Model.IsFollowing ? "btn-outline" : "btn-primary")" style="padding: 0.5rem 2rem; border-radius: 50px; font-weight: 700;">
+                        @(Model.IsFollowing ? "Following" : "Follow")
+                    </button>
+                </form>
+                <a asp-controller="Chat" asp-action="Index" asp-route-userId="@Model.UserId" class="btn btn-outline" style="padding: 0.5rem 1.5rem; border-radius: 50px; font-weight: 700;">
+                    <i data-lucide="message-circle" style="width: 16px; height: 16px; margin-right: 6px;"></i> Message
+                </a>
+            }
+            <a asp-controller="ImpactMap" asp-action="Index" asp-route-userId="@Model.UserId" class="btn btn-outline" style="padding: 0.5rem; border-radius: 50%; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;" title="View Impact Map">
+                <i data-lucide="map" style="width: 18px; height: 18px;"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="stats-bar">
+        <a asp-action="Followers" asp-route-userId="@Model.UserId" class="stat-item">
+            <span class="stat-value">@Model.FollowersCount.ToString("N0")</span>
+            <span class="stat-label">Followers</span>
+        </a>
+        <a asp-action="Following" asp-route-userId="@Model.UserId" class="stat-item">
+            <span class="stat-value">@Model.FollowingCount.ToString("N0")</span>
+            <span class="stat-label">Following</span>
+        </a>
+        <div class="stat-item" style="cursor: default;">
+            <span class="stat-value">@Model.TotalKindos.ToString("N0")</span>
+            <span class="stat-label">Kindos</span>
+        </div>
+        <div class="stat-item" style="cursor: default;">
+            <span class="stat-value" style="color: var(--primary-accent);">
+                @Model.LongestStreak
+            </span>
+            <span class="stat-label">Streak</span>
+        </div>
+    </div>
+
+    <h2 class="section-title"><i data-lucide="award" style="color: var(--primary);"></i> Trophy Case</h2>
+    @if (!Model.Badges.Any())
+    {
+        <div class="empty-state">
+            <i data-lucide="target"></i>
+            <h3 style="margin-bottom: 0.5rem;">No badges yet</h3>
+            <p style="margin: 0;">Start posting Kindos and interacting with the community to earn your first badge!</p>
+        </div>
+    }
+    else
+    {
+        <div class="trophy-case">
+            @foreach (var badge in Model.Badges.OrderByDescending(b => b.EarnedAt))
+            {
+                <div class="badge-card" title="@badge.Description">
+                    <div class="badge-icon-wrapper">
+                        <i data-lucide="@badge.IconName"></i>
+                    </div>
+                    <div class="badge-name">@badge.Name</div>
+                    <div class="badge-date">@badge.EarnedAt.ToString("MMM yyyy")</div>
+                </div>
+            }
+        </div>
+    }
+
+    <h2 class="section-title" style="margin-top: 2rem;"><i data-lucide="activity" style="color: var(--primary-accent);"></i> Recent Ripples</h2>
+    @if (!Model.RecentKindos.Any())
+    {
+        <div class="empty-state">
+            <i data-lucide="wind"></i>
+            <h3 style="margin-bottom: 0.5rem;">Nothing to show</h3>
+            <p style="margin: 0;">This beautiful feed is empty. Waiting for the first ripple.</p>
+        </div>
+    }
+    else
+    {
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            @foreach (var kindo in Model.RecentKindos)
+            {
+                <partial name="_KindoCard" model="kindo" />
+            }
+        </div>
+    }
+
+</div>

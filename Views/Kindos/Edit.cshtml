@@ -1,0 +1,200 @@
+@model Kindo.ViewModels.EditKindoViewModel
+@{
+    ViewData["Title"] = "Edit Kindo";
+}
+
+<div class="card" style="max-width: 600px; margin: 2rem auto;">
+    <h2 class="mb-4">Edit Your Kindo</h2>
+
+    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-group">
+            <label asp-for="Title" class="form-label">Title</label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Description" class="form-label">Description</label>
+            <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <input type="hidden" asp-for="RemovedMediaUrls" id="RemovedMediaUrls" />
+
+        <div class="form-group">
+            <label class="form-label">Manage Media</label>
+            <div id="media-drop-zone" style="border: 2px dashed var(--border); border-radius: 12px; padding: 2rem; text-align: center; cursor: pointer; transition: all 0.2s; background: #F9FAFB;">
+                <input asp-for="NewMediaFiles" type="file" multiple accept="image/*,video/*" style="display: none;" id="NewMediaFiles" />
+                <div style="color: var(--text-muted);">
+                    <i data-lucide="image-plus" style="width: 32px; height: 32px; margin-bottom: 0.5rem; color: var(--primary);"></i>
+                    <p style="margin: 0; font-weight: 600;">Click to add more images or videos</p>
+                    <p style="margin: 0; font-size: 0.8rem;">JPG, GIF, MP4 up to 50MB</p>
+                </div>
+            </div>
+            
+            <div id="media-previews" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1rem;">
+                @if (Model.ExistingMediaUrls != null)
+                {
+                    @for (int i = 0; i < Model.ExistingMediaUrls.Count; i++)
+                    {
+                        var mediaUrl = Model.ExistingMediaUrls[i];
+                        var ext = System.IO.Path.GetExtension(mediaUrl).ToLowerInvariant();
+                        <div class="existing-media-preview" data-url="@mediaUrl" style="position:relative;width:90px;height:90px;border-radius:10px;overflow:hidden;border:2px solid var(--border);background:#f1f5f9;flex-shrink:0;">
+                            <button type="button" onclick="removeExistingMedia(this, @System.Text.Json.JsonSerializer.Serialize(mediaUrl))" style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,0.6);color:white;border:none;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;z-index:2;line-height:1;">&times;</button>
+                            @if (ext == ".mp4" || ext == ".webm" || ext == ".ogg")
+                            {
+                                <video src="@mediaUrl" style="width:100%;height:100%;object-fit:cover;"></video>
+                                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.5);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:white;">
+                                    <i data-lucide="play" style="width:12px;height:12px;"></i>
+                                </div>
+                            }
+                            else
+                            {
+                                <img src="@mediaUrl" style="width:100%;height:100%;object-fit:cover;" />
+                            }
+                        </div>
+                    }
+                }
+            </div>
+            <span asp-validation-for="NewMediaFiles" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Who can see this?</label>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <label class="visibility-option @(Model.Visibility == "Public" ? "active" : "")" style="display: flex; align-items: center; gap: 8px; padding: 10px 16px; border: 2px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.2s; flex: 1; min-width: 140px;">
+                    <input type="radio" name="Visibility" value="Public" @(Model.Visibility == "Public" ? "checked" : "") style="display: none;" onchange="updateVisibilityUI()" />
+                    <i data-lucide="globe" style="width: 18px; height: 18px; color: #059669;"></i>
+                    <div>
+                        <div style="font-weight: 700; font-size: 0.85rem;">Public</div>
+                        <div style="font-size: 0.7rem; color: var(--text-muted);">Everyone</div>
+                    </div>
+                </label>
+                <label class="visibility-option @(Model.Visibility == "FollowersOnly" ? "active" : "")" style="display: flex; align-items: center; gap: 8px; padding: 10px 16px; border: 2px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.2s; flex: 1; min-width: 140px;">
+                    <input type="radio" name="Visibility" value="FollowersOnly" @(Model.Visibility == "FollowersOnly" ? "checked" : "") style="display: none;" onchange="updateVisibilityUI()" />
+                    <i data-lucide="users" style="width: 18px; height: 18px; color: #3B82F6;"></i>
+                    <div>
+                        <div style="font-weight: 700; font-size: 0.85rem;">Followers</div>
+                        <div style="font-size: 0.7rem; color: var(--text-muted);">Only followers</div>
+                    </div>
+                </label>
+                <label class="visibility-option @(Model.Visibility == "OnlyMe" ? "active" : "")" style="display: flex; align-items: center; gap: 8px; padding: 10px 16px; border: 2px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.2s; flex: 1; min-width: 140px;">
+                    <input type="radio" name="Visibility" value="OnlyMe" @(Model.Visibility == "OnlyMe" ? "checked" : "") style="display: none;" onchange="updateVisibilityUI()" />
+                    <i data-lucide="lock" style="width: 18px; height: 18px; color: #F59E0B;"></i>
+                    <div>
+                        <div style="font-weight: 700; font-size: 0.85rem;">Only Me</div>
+                        <div style="font-size: 0.7rem; color: var(--text-muted);">Private</div>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 2rem 0;" />
+
+        <div class="d-flex justify-content-end gap-3">
+            <a href="javascript:history.back()" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function updateVisibilityUI() {
+            document.querySelectorAll('.visibility-option').forEach(function(label) {
+                var radio = label.querySelector('input[type="radio"]');
+                if (radio.checked) {
+                    label.style.borderColor = 'var(--primary)';
+                    label.style.background = 'rgba(245, 158, 11, 0.05)';
+                } else {
+                    label.style.borderColor = 'var(--border)';
+                    label.style.background = 'transparent';
+                }
+            });
+        }
+        // Run on load
+        updateVisibilityUI();
+
+        // Removed existing media tracking
+        var removedUrls = [];
+        var removedInput = document.getElementById('RemovedMediaUrls');
+
+        function removeExistingMedia(btnElement, url) {
+            // Add to hidden input
+            removedUrls.push(url);
+            removedInput.value = removedUrls.join(',');
+            // Remove from DOM
+            btnElement.closest('.existing-media-preview').remove();
+        }
+
+        // New media selection tracking
+        var selectedFiles = [];
+
+        document.getElementById('media-drop-zone').addEventListener('click', function () {
+            document.getElementById('NewMediaFiles').click();
+        });
+
+        document.getElementById('NewMediaFiles').addEventListener('change', function () {
+            if (this.files) {
+                for (var i = 0; i < this.files.length; i++) {
+                    selectedFiles.push(this.files[i]);
+                }
+                syncFileInput();
+                renderNewPreviews();
+            }
+        });
+
+        function removeNewMediaFile(index) {
+            selectedFiles.splice(index, 1);
+            syncFileInput();
+            renderNewPreviews();
+        }
+
+        function syncFileInput() {
+            var dt = new DataTransfer();
+            selectedFiles.forEach(function (file) { dt.items.add(file); });
+            document.getElementById('NewMediaFiles').files = dt.files;
+        }
+
+        function renderNewPreviews() {
+            var container = document.getElementById('media-previews');
+            // Remove only the "new" appended items, keep "existing" items safe
+            document.querySelectorAll('.new-media-preview').forEach(el => el.remove());
+
+            selectedFiles.forEach(function (file, index) {
+                var wrapper = document.createElement('div');
+                wrapper.className = 'new-media-preview';
+                wrapper.style.cssText = 'position:relative;width:90px;height:90px;border-radius:10px;overflow:hidden;border:2px solid var(--primary);background:#f1f5f9;flex-shrink:0;';
+
+                var removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.innerHTML = '&times;';
+                removeBtn.style.cssText = 'position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,0.6);color:white;border:none;cursor:pointer;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:2;';
+                removeBtn.onclick = function () { removeNewMediaFile(index); };
+                wrapper.appendChild(removeBtn);
+
+                if (file.type.startsWith('video/')) {
+                    var video = document.createElement('video');
+                    video.src = URL.createObjectURL(file);
+                    video.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+                    wrapper.appendChild(video);
+
+                    var playIcon = document.createElement('div');
+                    playIcon.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:white;background:rgba(0,0,0,0.5);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;';
+                    playIcon.innerHTML = '▶';
+                    wrapper.appendChild(playIcon);
+                } else if (file.type.startsWith('image/')) {
+                    var img = document.createElement('img');
+                    img.src = URL.createObjectURL(file);
+                    img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+                    wrapper.appendChild(img);
+                }
+
+                container.appendChild(wrapper);
+            });
+        }
+    </script>
+}

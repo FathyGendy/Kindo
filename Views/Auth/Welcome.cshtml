@@ -1,0 +1,265 @@
+@{
+    ViewData["Title"] = "Welcome to the Ripple";
+}
+
+<div class="welcome-wrapper">
+    <div class="welcome-card animate-scale-up">
+
+        <div class="celebration-wrapper">
+            <div class="ripple-ring delay-1"></div>
+            <div class="ripple-ring delay-2"></div>
+            <div class="ripple-ring delay-3"></div>
+            <div class="celebration-icon">
+                 <img src="/images/logo.svg" alt="Kindo Logo" class="floating-logo" />
+            </div>
+        </div>
+        
+        <h1 class="welcome-title">
+            Welcome to the <span class="text-gradient">Ripple!</span>
+        </h1>
+        
+        <p class="text-muted welcome-subtitle">
+            We are so glad you're here. Kindo is a community built on the idea that your small acts can change the world. 
+        </p>
+
+        <div class="welcome-steps mb-5">
+            <div class="step-item fade-in-up delay-4">
+                <div class="icon-blob secondary-blob">
+                    <i data-lucide="check-circle" class="step-icon"></i>
+                </div>
+                <span>Account created successfully</span>
+            </div>
+            <div class="step-item fade-in-up delay-5">
+                <div class="icon-blob primary-blob">
+                    <i data-lucide="heart" class="step-icon"></i>
+                </div>
+                <span>Ready to start your first ripple</span>
+            </div>
+        </div>
+
+        <a asp-controller="Kindos" asp-action="Feed" class="btn-ripple-action fade-in-up delay-6">
+            <span class="btn-text">Enter the Feed</span>
+            <div class="btn-shine"></div>
+        </a>
+    </div>
+</div>
+
+<style>
+    /* Wrapper to center and add a subtle ambient background glow */
+    .welcome-wrapper {
+        padding: 100px 20px;
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at 50% 30%, rgba(245, 158, 11, 0.03) 0%, transparent 60%);
+    }
+
+    .welcome-card {
+        background: var(--surface);
+        backdrop-filter: blur(10px);
+        padding: 4.5rem 3rem;
+        border-radius: 36px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(245, 158, 11, 0.1);
+        max-width: 700px;
+        width: 100%;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .welcome-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 30px 60px -12px rgba(245, 158, 11, 0.15), 0 0 0 1px rgba(245, 158, 11, 0.2);
+    }
+
+    /* --- Logo & Ripple Effects --- */
+    .celebration-wrapper {
+        position: relative;
+        width: 140px;
+        height: 140px;
+        margin: 0 auto 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .celebration-icon {
+        width: 100px;
+        height: 100px;
+        background: var(--surface);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 25px rgba(245, 158, 11, 0.2);
+        z-index: 2;
+        position: relative;
+    }
+
+    .floating-logo {
+        width: 60px;
+        animation: welcome-float 4s ease-in-out infinite;
+    }
+
+    .ripple-ring {
+        position: absolute;
+        width: 100px;
+        height: 100px;
+        background: rgba(245, 158, 11, 0.4);
+        border-radius: 50%;
+        z-index: 1;
+        animation: ripple-pulse 3s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+        opacity: 0;
+    }
+
+    .ripple-ring.delay-1 { animation-delay: 0s; }
+    .ripple-ring.delay-2 { animation-delay: 1s; }
+    .ripple-ring.delay-3 { animation-delay: 2s; }
+
+    /* --- Typography --- */
+    .welcome-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        letter-spacing: -1px;
+        margin-bottom: 1rem;
+        color: var(--text-main);
+    }
+
+    .text-gradient {
+        background: linear-gradient(135deg, var(--primary, #f59e0b) 0%, #ea580c 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: inline-block;
+    }
+
+    .welcome-subtitle {
+        font-size: 1.2rem;
+        line-height: 1.6;
+        max-width: 480px;
+        margin: 0 auto 3rem;
+        color: var(--text-muted);
+    }
+
+    /* --- Steps --- */
+    .welcome-steps {
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+        align-items: center;
+    }
+
+    .step-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: var(--text-main);
+        background: var(--background);
+        padding: 0.75rem 1.5rem 0.75rem 0.75rem;
+        border-radius: 100px;
+        transition: all 0.3s ease;
+    }
+
+    .step-item:hover {
+        background: var(--surface);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        transform: scale(1.02);
+    }
+
+    .icon-blob {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .secondary-blob { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+    .primary-blob { background: rgba(245, 158, 11, 0.1); color: var(--primary, #f59e0b); }
+    .step-icon { width: 20px; height: 20px; }
+
+    /* --- Button --- */
+    .btn-ripple-action {
+        display: inline-block;
+        background: linear-gradient(135deg, var(--primary, #f59e0b) 0%, #ea580c 100%);
+        color: white;
+        text-decoration: none;
+        padding: 1.25rem 3.5rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+        border-radius: 100px;
+        box-shadow: 0 10px 20px rgba(245, 158, 11, 0.3), 0 0 0 0 rgba(245, 158, 11, 0.5);
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .btn-ripple-action:hover {
+        color: white;
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 15px 25px rgba(245, 158, 11, 0.4), 0 0 0 5px rgba(245, 158, 11, 0.1);
+    }
+
+    .btn-text {
+        position: relative;
+        z-index: 2;
+    }
+
+    .btn-shine {
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+        transform: skewX(-20deg);
+        z-index: 1;
+        animation: shine 3s infinite;
+    }
+
+    /* --- Animations --- */
+    @@keyframes welcome-float {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-8px) scale(1.05); }
+    }
+
+    @@keyframes ripple-pulse {
+        0% { transform: scale(1); opacity: 0.8; }
+        100% { transform: scale(2.5); opacity: 0; }
+    }
+
+    @@keyframes shine {
+        0% { left: -100%; }
+        20% { left: 200%; }
+        100% { left: 200%; }
+    }
+
+    .animate-scale-up {
+        animation: scaleUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .fade-in-up {
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @@keyframes scaleUp {
+        0% { opacity: 0; transform: scale(0.95) translateY(20px); }
+        100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @@keyframes fadeInUp {
+        0% { opacity: 0; transform: translateY(20px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Animation Delays */
+    .delay-4 { animation-delay: 0.4s; }
+    .delay-5 { animation-delay: 0.5s; }
+    .delay-6 { animation-delay: 0.7s; }
+</style>

@@ -1,0 +1,13 @@
+<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Outer Ripple -->
+  <circle cx="50" cy="50" r="40" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 4" opacity="0.3">
+    <animate attributeName="r" from="35" to="45" dur="3s" repeatCount="indefinite" />
+    <animate attributeName="opacity" from="0.4" to="0" dur="3s" repeatCount="indefinite" />
+  </circle>
+  <!-- Middle Ripple -->
+  <circle cx="50" cy="50" r="28" stroke="#14B8A6" stroke-width="3" opacity="0.5" />
+  <!-- Inner Heart Ripple -->
+  <path d="M50 65C50 65 35 56 35 44C35 37.3726 40.3726 32 47 32C48.1144 32 49.1565 32.1462 50 32.4182C50.8435 32.1462 51.8856 32 53 32C59.6274 32 65 37.3726 65 44C65 56 50 65 50 65Z" fill="#F59E0B">
+    <animate attributeName="transform" type="scale" values="1;1.05;1" dur="2s" repeatCount="indefinite" />
+  </path>
+</svg>

@@ -1,0 +1,65 @@
+@model Kindo.ViewModels.FeedViewModel
+@{
+    ViewData["Title"] = Model.IsFollowingFeed ? "Following Feed" : "Global Feed";
+}
+
+<div style="display: grid; grid-template-columns: 320px 1fr; gap: 3rem; align-items: flex-start;">
+
+    <aside style="position: sticky; top: 100px;">
+        <div class="card">
+            <h3 style="margin: 0 0 1.5rem 0;">Filter Feed</h3>
+            
+            <form method="get" asp-action="Feed" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <div class="form-group">
+                    <label class="form-label">Search Tags</label>
+                    <input type="text" name="tagFilter" value="@Model.CurrentTagFilter" placeholder="#kindness" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">By User Name</label>
+                    <input type="text" name="userNameFilter" value="@Model.CurrentUserNameFilter" placeholder="e.g. Bassam Osama" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">By Country</label>
+                    <input type="text" name="countryFilter" value="@Model.CurrentCountryFilter" placeholder="e.g. Egypt" class="form-control" />
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="justify-content: center;">
+                    Apply Filters
+                </button>
+
+                @if (!string.IsNullOrEmpty(Model.CurrentTagFilter) || !string.IsNullOrEmpty(Model.CurrentCountryFilter) || !string.IsNullOrEmpty(Model.CurrentUserNameFilter))
+                {
+                    <a asp-action="Feed" class="btn btn-outline" style="justify-content: center;">Clear Filters</a>
+                }
+            </form>
+        </div>
+    </aside>
+
+    <section>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 style="margin: 0;">@(Model.IsFollowingFeed ? "Kindness from your circle" : "Global Ripple")</h2>
+            <div style="display: flex; gap: 0.5rem; background: var(--background); padding: 4px; border-radius: 8px;">
+                <a asp-action="Feed" class="btn @(!Model.IsFollowingFeed ? "btn-primary" : "")" style="padding: 0.4rem 1rem; border-radius: 6px; font-size: 0.8rem; box-shadow: none;">Global</a>
+                <a asp-action="Following" class="btn @(Model.IsFollowingFeed ? "btn-primary" : "")" style="padding: 0.4rem 1rem; border-radius: 6px; font-size: 0.8rem; box-shadow: none;">Following</a>
+            </div>
+        </div>
+
+        @if (!Model.Kindos.Any())
+        {
+            <div class="card" style="text-align: center; padding: 5rem 2rem;">
+                <i data-lucide="wind" style="width: 48px; height: 48px; color: #cbd5e1; margin-bottom: 1rem;"></i>
+                <h3 style="color: var(--text-muted);">No Kindos found yet.</h3>
+                <p style="color: var(--text-muted);">Try changing your filters or start a movement!</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var kindo in Model.Kindos)
+            {
+                <div style="margin-bottom: 1.5rem;">
+                    <partial name="_KindoCard" model="kindo" />
+                </div>
+            }
+        }
+    </section>
+</div>

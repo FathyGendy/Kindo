@@ -1,0 +1,347 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<Kindo.Models.ApplicationUser> UserManager
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+    <title>@ViewData["Title"] - Kindo</title>
+    
+    <link rel="icon" type="image/svg+xml" href="~/images/logo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    
+    <style>
+        :root {
+            --primary: #F59E0B;
+            --primary-hover: #D97706;
+            --secondary: #10B981;
+            --background: #FDFBFA;
+            --surface: #FFFFFF;
+            --text-main: #1F2937;
+            --text-muted: #6B7280;
+            --border: #F3F4F6;
+            --radius-lg: 24px;
+            --radius-md: 12px;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; }
+        body { 
+            background-color: var(--background); 
+            color: var(--text-main); 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            margin: 0; 
+            line-height: 1.5;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+
+        .navbar-wrapper { 
+            background: rgba(255, 255, 255, 0.85); 
+            backdrop-filter: blur(12px); 
+            border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 1000;
+            padding: 0.75rem 0;
+        }
+        .navbar { display: flex; justify-content: space-between; align-items: center; }
+        .navbar-brand { display: flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--text-main); font-weight: 800; font-size: 1.25rem; }
+        .navbar-brand img { height: 32px; }
+
+        .nav-links { display: flex; gap: 1rem; background: #F3F4F6; padding: 0.25rem; border-radius: 100px; }
+        .nav-link { 
+            padding: 0.5rem 1.25rem; border-radius: 100px; text-decoration: none; 
+            color: var(--text-muted); font-size: 0.9rem; font-weight: 600; transition: var(--transition);
+        }
+        .nav-link.active { background: white; color: var(--text-main); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+        .nav-actions { display: flex; align-items: center; gap: 1rem; }
+
+        .btn { 
+            display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.2rem; 
+            border-radius: var(--radius-md); font-weight: 700; cursor: pointer; transition: var(--transition); border: none; font-size: 0.9rem;
+        }
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2); text-decoration: none; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(245, 158, 11, 0.3); }
+        .btn-outline { background: white; border: 1px solid #E5E7EB; color: var(--text-main); text-decoration: none; }
+        .btn-outline:hover { background: #F9FAFB; }
+
+        .main-content { padding: 3rem 0; min-height: 80vh; }
+        .card { background: white; border-radius: var(--radius-md); border: 1px solid var(--border); padding: 1.5rem; box-shadow: var(--shadow); }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-label { display: block; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; }
+        .form-control { width: 100%; padding: 0.75rem; border: 1px solid #E5E7EB; border-radius: 8px; font-family: inherit; }
+        .user-menu-trigger { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; background: white; cursor: pointer; color: var(--text-muted); }
+        .user-menu { position: relative; }
+        .user-menu-dropdown { 
+            position: absolute; top: calc(100% + 8px); right: 0; min-width: 180px; background: white; 
+            border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            opacity: 0; visibility: hidden; transform: translateY(-4px); transition: var(--transition); z-index: 100;
+            padding: 0.5rem 0;
+        }
+        .user-menu:hover .user-menu-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+        .user-menu-dropdown a, .user-menu-dropdown button { 
+            display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.6rem 1rem; 
+            font-size: 0.9rem; color: var(--text-main); text-decoration: none; background: none; 
+            border: none; cursor: pointer; font-family: inherit; text-align: left; transition: var(--transition);
+        }
+        .user-menu-dropdown a:hover, .user-menu-dropdown button:hover { background: #F9FAFB; }
+        .user-menu-dropdown hr { border: 0; border-top: 1px solid var(--border); margin: 0.25rem 0; }
+
+        @@media (max-width: 768px) {
+            .navbar .nav-links { display: none; }
+        }
+        
+        /* Custom SweetAlert Styling to match Kindo Amber */
+        .swal2-popup { border-radius: var(--radius-md) !important; font-family: inherit; }
+        .swal2-styled.swal2-confirm { background-color: var(--primary) !important; }
+
+        /* Kindo Read More and Gallery Grid */
+        .kindo-description { transition: all 0.3s ease; }
+        .media-gallery { display: grid; gap: 2px; border-radius: 8px; overflow: hidden; background: #fff; border: 1px solid var(--border); }
+        .media-gallery .media-item { position: relative; width: 100%; }
+        .media-gallery .media-item img, .media-gallery .media-item video { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .media-gallery.count-1 { display: block; border: none; border-radius: 12px; }
+        .media-gallery.count-1 .media-item { max-height: 500px; }
+        .media-gallery.count-2 { grid-template-columns: 1fr 1fr; height: 350px; }
+        .media-gallery.count-3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; height: 400px; }
+        .media-gallery.count-3 .media-item:nth-child(1) { grid-row: span 2; }
+        .media-gallery.count-4 { grid-template-columns: repeat(3, 1fr); grid-template-rows: 2fr 1fr; height: 450px; }
+        .media-gallery.count-4 .media-item:nth-child(1) { grid-column: span 3; }
+
+        /* Feed reactions (Lucide icons + count) */
+        .reaction-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 2px 6px;
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            color: var(--text-muted);
+            font-weight: 800;
+            font-size: 0.85rem;
+            cursor: pointer;
+            user-select: none;
+            appearance: none;
+        }
+
+        .reaction-pill svg {
+            width: 14px;
+            height: 14px;
+            flex: 0 0 auto;
+        }
+
+        a.reaction-pill,
+        a.reaction-pill:visited {
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+
+        .reaction-pill:hover {
+            color: var(--text-main);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .reaction-pill:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.12);
+            border-radius: 10px;
+        }
+
+        .reaction-pill.active-seed { color: #059669; }
+        .reaction-pill.active-heart { color: #DC2626; }
+        .reaction-pill.active-fire { color: #B45309; }
+
+        /* Site-wide call overlays (used by webrtc-call.js) */
+        #video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #remoteVideo {
+            width: 80%;
+            max-width: 800px;
+            border-radius: 12px;
+            background: #000;
+        }
+
+        #localVideo {
+            width: 200px;
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            border-radius: 12px;
+            border: 2px solid white;
+        }
+
+        .call-controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 20px;
+            position: absolute;
+            bottom: 40px;
+        }
+
+        .btn-hangup {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        #incomingCallModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #incomingCallModal .custom-modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+            min-width: 300px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        #incomingCallModal .custom-modal-content h5 {
+            margin-top: 0;
+            font-weight: bold;
+        }
+    </style>
+@await RenderSectionAsync("Styles", required: false)
+</head>
+<body data-theme="light">
+    <header class="navbar-wrapper">
+        <nav class="navbar container">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                <img src="~/images/logo.svg" alt="Kindo Logo" />
+                <span>Kindo</span>
+            </a>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="nav-links">
+                    <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Kindos" ? "active" : "")" asp-controller="Kindos" asp-action="Feed">Feed</a>
+                    <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Challenges" ? "active" : "")" asp-controller="Challenges" asp-action="Index">Challenges</a>
+                    <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "ImpactMap" ? "active" : "")" asp-controller="ImpactMap" asp-action="Global">Impact</a>
+                    <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Chat" ? "active" : "")" asp-controller="Chat" asp-action="Index">Messages</a>
+                </div>
+                
+                <div class="nav-actions">
+                    <a class="btn btn-primary" asp-controller="Kindos" asp-action="Create">
+                        <i data-lucide="plus"></i> Post Kindo
+                    </a>
+                    <div class="user-menu">
+                        <div class="user-menu-trigger">
+                            <i data-lucide="user"></i>
+                        </div>
+                        <div class="user-menu-dropdown">
+                            <a href="/Profile/@(User.Claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)">
+                                <i data-lucide="user" style="width: 16px; height: 16px;"></i> My Profile
+                            </a>
+                            <a asp-controller="Profile" asp-action="Settings">
+                                <i data-lucide="settings" style="width: 16px; height: 16px;"></i> Settings
+                            </a>
+                            <a asp-controller="Profile" asp-action="Saved">
+                                <i data-lucide="bookmark" style="width: 16px; height: 16px;"></i> Saved Kindos
+                            </a>
+                            <hr />
+                            <form asp-controller="Auth" asp-action="Logout" method="post" style="margin: 0;">
+                                <button type="submit">
+                                    <i data-lucide="log-out" style="width: 16px; height: 16px;"></i> Sign Out
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="nav-actions">
+                    <a class="nav-link" asp-controller="Auth" asp-action="Login">Log In</a>
+                    <a class="btn btn-primary" asp-controller="Auth" asp-action="Register">Join Kindo</a>
+                </div>
+            }
+        </nav>
+    </header>
+    
+    <main role="main" class="main-content container">
+        @RenderBody()
+    </main>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div id="video-overlay">
+            <video id="remoteVideo" autoplay playsinline></video>
+            <video id="localVideo" autoplay playsinline muted></video>
+            <div class="call-controls">
+                <button class="btn-hangup" type="button" onclick="endCall()">End Call</button>
+            </div>
+        </div>
+
+        <div id="incomingCallModal">
+            <div class="custom-modal-content">
+                <h5 class="mb-3">Incoming Call</h5>
+                <p id="callerName">Someone is calling...</p>
+                <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem;">
+                    <button type="button" style="background: #198754; color: white; border: none; padding: 0.5rem 1.5rem; border-radius: 20px; cursor: pointer;" onclick="acceptCall()">Accept</button>
+                    <button type="button" style="background: #dc3545; color: white; border: none; padding: 0.5rem 1.5rem; border-radius: 20px; cursor: pointer;" onclick="rejectCall()">Decline</button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <footer style="padding: 4rem 0; text-align: center; border-top: 1px solid var(--border); margin-top: 4rem;">
+        <p style="color: var(--text-muted); font-size: 0.9rem;">&copy; @DateTime.Now.Year Kindo — A Network for Good.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        });
+    </script>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+        <script src="~/js/chatHub-connection.js" asp-append-version="true"></script>
+        <script src="~/js/webrtc-call.js" asp-append-version="true"></script>
+    }
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

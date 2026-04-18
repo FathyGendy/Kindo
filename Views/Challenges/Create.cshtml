@@ -1,0 +1,49 @@
+@model Kindo.ViewModels.CreateChallengeViewModel
+@{
+    ViewData["Title"] = "Create Challenge";
+}
+
+<div class="card" style="max-width: 600px; margin: 2rem auto;">
+    <h2 class="mb-4">Create a Challenge</h2>
+    
+    <p class="text-muted mb-4">
+        Inspire the community by setting a specific kindness goal. Challenges are active for a limited time.
+    </p>
+
+    <form asp-action="Create" method="post">
+        <div class="form-group">
+            <label asp-for="Title" class="form-label">Challenge Title</label>
+            <input asp-for="Title" class="form-control" placeholder="e.g., The 5-Day Compliment Streak" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Description" class="form-label">Rules and Requirements</label>
+            <textarea asp-for="Description" class="form-control" rows="5" placeholder="Explain what people need to do to complete this challenge..."></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="DurationDays" class="form-label">Duration (Days)</label>
+            <select asp-for="DurationDays" class="form-control">
+                <option value="1">1 Day (24 hours)</option>
+                <option value="3">3 Days</option>
+                <option value="7">1 Week</option>
+                <option value="14">2 Weeks</option>
+                <option value="30">1 Month</option>
+            </select>
+            <span asp-validation-for="DurationDays" class="text-danger"></span>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 2rem 0;" />
+
+        <div class="d-flex justify-content-end gap-3">
+            <a asp-action="Index" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary">Publish Challenge</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

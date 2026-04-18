@@ -1,0 +1,189 @@
+@model Kindo.ViewModels.CreateKindoViewModel
+@{
+    ViewData["Title"] = "Post a Kindo";
+}
+
+<div class="card" style="max-width: 600px; margin: 2rem auto;">
+    <h2 class="mb-4">@((Model.ParentKindoId.HasValue) ? "Continue the Ripple" : "Start a Ripple")</h2>
+
+    @if (Model.ParentKindoId.HasValue)
+    {
+        <div class="mb-4 p-3 rounded" style="background: rgba(20, 184, 166, 0.1); border-left: 4px solid var(--secondary);">
+            <p style="margin: 0; color: var(--secondary-hover); font-weight: 500;">
+                <i data-lucide="link" style="width: 16px; margin-right: 0.5rem; vertical-align: middle;"></i>
+                This Kindo will be linked to the chain that inspired you!
+            </p>
+        </div>
+    }
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <input type="hidden" asp-for="ParentKindoId" />
+
+        <div class="form-group">
+            <label asp-for="Title" class="form-label">What did you do?</label>
+            <input asp-for="Title" class="form-control" placeholder="e.g., Bought coffee for the person behind me" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Description" class="form-label">Tell the story</label>
+            <textarea asp-for="Description" class="form-control" rows="4" placeholder="How did it feel? What happened?"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Add Photos or Videos</label>
+            <div id="media-drop-zone" style="border: 2px dashed var(--border); border-radius: 12px; padding: 1.5rem; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--background);">
+                <i data-lucide="image-plus" style="width: 28px; height: 28px; color: #94a3b8; margin-bottom: 0.4rem;"></i>
+                <p style="color: var(--text-muted); margin: 0; font-size: 0.85rem;">Click to select images or videos</p>
+                <p style="color: #94a3b8; margin: 0.15rem 0 0 0; font-size: 0.7rem;">JPG, PNG, GIF, MP4, WebM</p>
+            </div>
+            <input type="file" id="MediaFiles" name="MediaFiles" multiple accept="image/*,video/*" style="display: none;" />
+            <div id="media-previews" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem;"></div>
+        </div>
+
+        <div class="row" style="display: flex; gap: 1rem;">
+            <div class="form-group" style="flex: 1;">
+                <label asp-for="City" class="form-label">City (optional)</label>
+                <input asp-for="City" class="form-control" />
+            </div>
+            <div class="form-group" style="flex: 1;">
+                <label asp-for="Country" class="form-label">Country (optional)</label>
+                <input asp-for="Country" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Tags" class="form-label">Tags (comma separated)</label>
+            <input asp-for="Tags" class="form-control" placeholder="payitforward, coffee, morning" />
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Who can see this?</label>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <label class="visibility-option active" style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 2px solid var(--primary); border-radius: 10px; cursor: pointer; transition: all 0.2s; flex: 1; min-width: 120px; background: rgba(245, 158, 11, 0.05);">
+                    <input type="radio" name="Visibility" value="Public" checked style="display: none;" onchange="updateVisibilityUI()" />
+                    <i data-lucide="globe" style="width: 16px; height: 16px; color: #059669;"></i>
+                    <div>
+                        <div style="font-weight: 700; font-size: 0.8rem;">Public</div>
+                        <div style="font-size: 0.65rem; color: var(--text-muted);">Everyone</div>
+                    </div>
+                </label>
+                <label class="visibility-option" style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 2px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.2s; flex: 1; min-width: 120px;">
+                    <input type="radio" name="Visibility" value="FollowersOnly" style="display: none;" onchange="updateVisibilityUI()" />
+                    <i data-lucide="users" style="width: 16px; height: 16px; color: #3B82F6;"></i>
+                    <div>
+                        <div style="font-weight: 700; font-size: 0.8rem;">Followers</div>
+                        <div style="font-size: 0.65rem; color: var(--text-muted);">Only followers</div>
+                    </div>
+                </label>
+                <label class="visibility-option" style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 2px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.2s; flex: 1; min-width: 120px;">
+                    <input type="radio" name="Visibility" value="OnlyMe" style="display: none;" onchange="updateVisibilityUI()" />
+                    <i data-lucide="lock" style="width: 16px; height: 16px; color: #F59E0B;"></i>
+                    <div>
+                        <div style="font-weight: 700; font-size: 0.8rem;">Only Me</div>
+                        <div style="font-size: 0.65rem; color: var(--text-muted);">Private</div>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="d-flex align-items-center gap-2" style="cursor: pointer;">
+                <input asp-for="IsAnonymous" type="checkbox" />
+                <span style="font-weight: 500;">Post Anonymously</span>
+            </label>
+            <p class="text-muted mt-1" style="font-size: 0.8rem;">Your name and avatar will be hidden.</p>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 1.5rem 0;" />
+
+        <div class="d-flex justify-content-end gap-3">
+            <a asp-action="Feed" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary">Post Kindo</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        var selectedFiles = [];
+
+        document.getElementById('media-drop-zone').addEventListener('click', function () {
+            document.getElementById('MediaFiles').click();
+        });
+
+        document.getElementById('MediaFiles').addEventListener('change', function () {
+            // Merge new files with existing selected
+            if (this.files) {
+                for (var i = 0; i < this.files.length; i++) {
+                    selectedFiles.push(this.files[i]);
+                }
+                syncFileInput();
+                renderPreviews();
+            }
+        });
+
+        function removeMediaFile(index) {
+            selectedFiles.splice(index, 1);
+            syncFileInput();
+            renderPreviews();
+        }
+
+        function syncFileInput() {
+            var dt = new DataTransfer();
+            selectedFiles.forEach(function (file) { dt.items.add(file); });
+            document.getElementById('MediaFiles').files = dt.files;
+        }
+
+        function renderPreviews() {
+            var container = document.getElementById('media-previews');
+            container.innerHTML = '';
+            selectedFiles.forEach(function (file, index) {
+                var wrapper = document.createElement('div');
+                wrapper.style.cssText = 'position:relative;width:90px;height:90px;border-radius:10px;overflow:hidden;border:2px solid var(--border);background:#f1f5f9;flex-shrink:0;';
+
+                // X button
+                var removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.innerHTML = '&times;';
+                removeBtn.style.cssText = 'position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,0.6);color:white;border:none;cursor:pointer;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:2;';
+                removeBtn.onclick = function () { removeMediaFile(index); };
+                wrapper.appendChild(removeBtn);
+
+                if (file.type.startsWith('video/')) {
+                    var video = document.createElement('video');
+                    video.src = URL.createObjectURL(file);
+                    video.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+                    video.muted = true;
+                    wrapper.appendChild(video);
+                    var overlay = document.createElement('div');
+                    overlay.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21"></polygon></svg>';
+                    overlay.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.4);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;';
+                    wrapper.appendChild(overlay);
+                } else {
+                    var img = document.createElement('img');
+                    img.src = URL.createObjectURL(file);
+                    img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+                    wrapper.appendChild(img);
+                }
+
+                container.appendChild(wrapper);
+            });
+        }
+
+        function updateVisibilityUI() {
+            document.querySelectorAll('.visibility-option').forEach(function(label) {
+                var radio = label.querySelector('input[type="radio"]');
+                if (radio.checked) {
+                    label.style.borderColor = 'var(--primary)';
+                    label.style.background = 'rgba(245,158,11,0.05)';
+                } else {
+                    label.style.borderColor = 'var(--border)';
+                    label.style.background = 'transparent';
+                }
+            });
+        }
+    </script>
+}

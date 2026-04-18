@@ -1,0 +1,992 @@
+@model Kindo.ViewModels.SettingsViewModel
+@{
+    ViewData["Title"] = "Settings";
+    var activeSection = (ViewBag.Section as string) ?? "privacy";
+}
+
+<div class="settings-page">
+    <section class="settings-hero">
+        <div class="container">
+            <div class="settings-hero-card">
+                <div class="hero-text">
+                    <h1 class="hero-title">Account Settings</h1>
+                    <p class="hero-subtitle">Control privacy, personalize your experience, and protect your account.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container settings-body">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success settings-alert fade show" role="alert">
+                <div class="settings-alert-inner">
+                    <div class="settings-alert-text">
+                        <div class="settings-alert-title">Saved</div>
+                        <div class="settings-alert-sub">@TempData["Success"]</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="settings-shell">
+            <div class="settings-shell-inner">
+                <aside class="settings-sidebar" aria-label="Settings navigation">
+                    <div class="settings-sidebar-inner">
+                        <div class="settings-sidebar-label">Sections</div>
+                        <nav class="settings-nav">
+                            <a class="settings-nav-link @(activeSection == "privacy" ? "active" : "")" asp-controller="Profile" asp-action="Settings" asp-route-section="privacy">
+                                <span>Privacy</span>
+                            </a>
+                            <a class="settings-nav-link @(activeSection == "security" ? "active" : "")" asp-controller="Profile" asp-action="Settings" asp-route-section="security">
+                                <span>Security</span>
+                            </a>
+                            <a class="settings-nav-link @(activeSection == "faq" ? "active" : "")" asp-controller="Profile" asp-action="Settings" asp-route-section="faq">
+                                <span>FAQ</span>
+                            </a>
+                            <a class="settings-nav-link @(activeSection == "contact" ? "active" : "")" asp-controller="Profile" asp-action="Settings" asp-route-section="contact">
+                                <span>Contact</span>
+                            </a>
+                        </nav>
+
+                        @if (activeSection == "privacy")
+                        {
+                            <div class="settings-sidebar-note">
+                                <span>Save once after making changes. You can update anytime.</span>
+                            </div>
+                        }
+                    </div>
+                </aside>
+
+                <main class="settings-content">
+                    @if (activeSection == "privacy")
+                    {
+                        <form asp-action="Settings" asp-route-section="privacy" method="post">
+                            @Html.AntiForgeryToken()
+
+                            <section class="settings-section">
+                                <div class="settings-panel">
+                                    <div class="settings-panel-header">
+                                        <div class="settings-panel-title">
+                                            <div>
+                                                <h2>Privacy & Visibility</h2>
+                                                <p>Choose what others can see and how you appear.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="settings-panel-body">
+                                        <div class="setting-item">
+                                            <div class="setting-item-text">
+                                                <div class="setting-item-title">Post anonymously by default</div>
+                                                <div class="setting-item-sub">New kindos start anonymous unless you choose otherwise.</div>
+                                            </div>
+                                            <label class="modern-toggle" aria-label="Post anonymously by default">
+                                                <input type="checkbox" asp-for="IsAnonymousByDefault">
+                                                <span class="toggle-slider"></span>
+                                            </label>
+                                        </div>
+
+                                        <div class="setting-sep"></div>
+
+                                        <div class="setting-item">
+                                            <div class="setting-item-text">
+                                                <div class="setting-item-title">Show followers list</div>
+                                                <div class="setting-item-sub">Allow others to see who follows you.</div>
+                                            </div>
+                                            <label class="modern-toggle" aria-label="Show followers list">
+                                                <input type="checkbox" asp-for="ShowFollowersToOthers">
+                                                <span class="toggle-slider"></span>
+                                            </label>
+                                        </div>
+
+                                        <div class="setting-sep"></div>
+
+                                        <div class="setting-item">
+                                            <div class="setting-item-text">
+                                                <div class="setting-item-title">Show following list</div>
+                                                <div class="setting-item-sub">Allow others to see who you follow.</div>
+                                            </div>
+                                            <label class="modern-toggle" aria-label="Show following list">
+                                                <input type="checkbox" asp-for="ShowFollowingToOthers">
+                                                <span class="toggle-slider"></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <div class="settings-savebar">
+                                <div class="settings-savebar-inner">
+                                    <div class="settings-savebar-text">
+                                        <div class="settings-savebar-title">Save changes</div>
+                                        <div class="settings-savebar-sub">Your preferences can be updated anytime.</div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Save</button>
+                                </div>
+                            </div>
+                        </form>
+                    }
+                    else if (activeSection == "security")
+                    {
+                        <section class="settings-section">
+                            <div class="settings-panel">
+                                <div class="settings-panel-header">
+                                    <div class="settings-panel-title">
+                                        <div>
+                                            <h2>Security</h2>
+                                            <p>Protect your account and keep control.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="settings-panel-body">
+                                    <div class="security-row">
+                                        <div class="security-row-left">
+                                            <div>
+                                                <div class="security-title">Password</div>
+                                                <div class="security-sub">Use a strong password to prevent unauthorized access.</div>
+                                            </div>
+                                        </div>
+                                        <a asp-controller="Auth" asp-action="ChangePassword" class="btn btn-outline-dark rounded-pill px-4 fw-bold">Change password</a>
+                                    </div>
+
+                                    <div class="danger-zone">
+                                        <div class="danger-top">
+                                            <div class="danger-title">
+                                                <span>Danger zone</span>
+                                            </div>
+                                            <div class="danger-sub">Deleting your account is permanent and cannot be undone.</div>
+                                        </div>
+
+                                        <div class="danger-actions">
+                                            <button type="button" onclick="confirmDeleteAccount()" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm">Request deletion</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    }
+                    else if (activeSection == "faq")
+                    {
+                        <section class="settings-section">
+                            <div class="settings-panel">
+                                <div class="settings-panel-header">
+                                    <div class="settings-panel-title">
+                                        <div>
+                                            <h2>Help & FAQ</h2>
+                                            <p>Quick answers to common questions.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="settings-panel-body">
+                                    <div class="faq-list">
+                                        <details class="faq-item">
+                                            <summary><span>What is a “Ripple”?</span></summary>
+                                            <div class="faq-body">A ripple is an act of kindness you perform. Every act has a multiplier effect—spreading outward and inspiring others.</div>
+                                        </details>
+                                        <details class="faq-item">
+                                            <summary><span>How do I earn badges?</span></summary>
+                                            <div class="faq-body">Badges are awarded for milestones like your first Kindo, streaks, and overall impact.</div>
+                                        </details>
+                                        <details class="faq-item">
+                                            <summary><span>Is my data safe?</span></summary>
+                                            <div class="faq-body">You control your privacy settings and what others can see at any time.</div>
+                                        </details>
+                                        <details class="faq-item">
+                                            <summary><span>What are impact points?</span></summary>
+                                            <div class="faq-body">Impact points reflect how far your kindness reaches when others are inspired by your actions.</div>
+                                        </details>
+                                        <details class="faq-item">
+                                            <summary><span>Can I delete a Ripple?</span></summary>
+                                            <div class="faq-body">Yes. Go to your profile, open the ripple, and use the delete option.</div>
+                                        </details>
+                                        <details class="faq-item">
+                                            <summary><span>Who can see my followers?</span></summary>
+                                            <div class="faq-body">You decide. Toggle “Show followers list” in Privacy to control visibility.</div>
+                                        </details>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    }
+                    else if (activeSection == "contact")
+                    {
+                        <section class="settings-section">
+                            <div class="settings-panel">
+                                <div class="settings-panel-header">
+                                    <div class="settings-panel-title">
+                                        <div>
+                                            <h2>Contact</h2>
+                                            <p>We’re here to help.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="settings-panel-body">
+                                    <div class="contact-grid">
+                                        <a class="contact-card" href="mailto:kindosupport@gmail.com">
+                                            <div class="contact-card-title">General support</div>
+                                            <div class="contact-card-sub">Account issues, questions, and feedback.</div>
+                                            <div class="contact-card-action">kindosupport@gmail.com</div>
+                                        </a>
+
+                                        <a class="contact-card" href="mailto:kindosafety@gmail.com">
+                                            <div class="contact-card-title">Safety & trust</div>
+                                            <div class="contact-card-sub">Report suspicious activity or platform violations.</div>
+                                            <div class="contact-card-action">kindosafety@gmail.com</div>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    }
+                </main>
+            </div>
+        </div>
+
+        <form id="deleteAccountForm" asp-controller="Profile" asp-action="DeleteAccount" method="post" style="display: none;"></form>
+    </div>
+</div>
+
+<style>
+    .settings-page {
+        --radius-xl: 28px;
+        --radius-lg: 20px;
+        --radius-md: 14px;
+    }
+
+    /* Hero */
+    .settings-hero {
+        padding: 2rem 0 1rem;
+        background: var(--background);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .settings-hero-card {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        padding: 1.25rem 1.25rem;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        position: relative;
+    }
+
+    .hero-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: var(--background);
+        color: var(--primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        border: 1px solid var(--border);
+    }
+
+    .hero-icon i {
+        width: 26px;
+        height: 26px;
+    }
+
+    .hero-title {
+        margin: 0;
+        font-size: 1.75rem;
+        letter-spacing: -0.03em;
+    }
+
+    .hero-subtitle {
+        margin: 0.2rem 0 0;
+        color: var(--text-muted);
+        font-size: 1rem;
+    }
+
+    .settings-body {
+        padding: 0 0 3rem;
+    }
+
+    /* Alert */
+    .settings-alert {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow);
+        padding: 1rem 1.25rem;
+        margin: 1rem 0 1.25rem;
+    }
+
+    .settings-alert-inner {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+
+    .settings-alert-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        background: var(--background);
+        color: var(--secondary);
+        border: 1px solid var(--border);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+    }
+
+    .settings-alert-icon i {
+        width: 20px;
+        height: 20px;
+    }
+
+    .settings-alert-title {
+        font-weight: 800;
+        line-height: 1.1;
+        font-size: 0.95rem;
+    }
+
+    .settings-alert-sub {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+    }
+
+    /* Shell */
+    .settings-shell {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .settings-shell-inner {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        min-height: 0;
+    }
+
+    /* Sidebar */
+    .settings-sidebar {
+        padding: 1.25rem;
+        border-right: 1px solid var(--border);
+        background: var(--background);
+    }
+
+    .settings-sidebar-inner {
+        position: sticky;
+        top: 90px;
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+    }
+
+    .settings-sidebar-label {
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        padding: 0.25rem 0.25rem 0;
+    }
+
+    .settings-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-top: 0.25rem;
+    }
+
+    .settings-nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 0.9rem;
+        border-radius: 16px;
+        border: 1px solid transparent;
+        color: var(--text-muted);
+        font-weight: 800;
+        font-size: 0.95rem;
+        text-decoration: none;
+        transition: var(--transition);
+        background: transparent;
+    }
+
+    .settings-nav-link i {
+        width: 18px;
+        height: 18px;
+        color: var(--text-muted);
+        transition: var(--transition);
+        flex: 0 0 auto;
+    }
+
+    .settings-nav-link:hover {
+        background: var(--surface);
+        border-color: var(--border);
+        color: var(--text-main);
+    }
+
+    .settings-nav-link.active {
+        background: var(--surface);
+        border-color: var(--border);
+        color: var(--primary);
+        box-shadow: var(--shadow);
+    }
+
+    .settings-nav-link.active i {
+        color: var(--primary);
+    }
+
+    .settings-sidebar-note {
+        display: flex;
+        gap: 0.6rem;
+        align-items: flex-start;
+        padding: 0.85rem 0.95rem;
+        border-radius: 16px;
+        border: 1px dashed var(--border);
+        background: var(--surface);
+        color: var(--text-main);
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .settings-sidebar-note i {
+        width: 18px;
+        height: 18px;
+        color: var(--primary);
+        margin-top: 2px;
+        flex: 0 0 auto;
+    }
+
+    /* Content */
+    .settings-content {
+        padding: 1.25rem 1.25rem 0;
+    }
+
+    .settings-section {
+        scroll-margin-top: 110px;
+        margin-bottom: 1.25rem;
+    }
+
+    .settings-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+    }
+
+    .settings-panel-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.25rem 1.35rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--background);
+    }
+
+    .settings-panel-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 34px;
+        padding: 0 0.85rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-muted);
+        cursor: pointer;
+        flex: 0 0 auto;
+        transition: var(--transition);
+        margin-top: 2px;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .settings-panel-toggle:hover {
+        background: var(--background);
+        border-color: var(--border);
+        color: var(--text-main);
+    }
+
+    .settings-panel-toggle svg {
+        width: 18px;
+        height: 18px;
+        transition: transform 0.2s ease;
+    }
+
+    .settings-panel.is-collapsed .settings-panel-body {
+        display: none;
+    }
+
+    .settings-panel.is-collapsed .settings-panel-header {
+        border-bottom: 0;
+    }
+
+    .settings-panel.is-collapsed .settings-panel-toggle svg {
+        transform: rotate(-90deg);
+    }
+
+    .settings-panel-title {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.9rem;
+    }
+
+    .panel-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        flex: 0 0 auto;
+        margin-top: 2px;
+    }
+
+    .panel-icon i {
+        width: 18px;
+        height: 18px;
+    }
+
+    .settings-panel h2 {
+        margin: 0;
+        font-size: 1.15rem;
+        letter-spacing: -0.02em;
+    }
+
+    .settings-panel p {
+        margin: 0.25rem 0 0;
+        color: var(--text-muted);
+        font-weight: 600;
+        font-size: 0.98rem;
+        line-height: 1.45;
+    }
+
+    .settings-panel-body {
+        padding: 0.75rem 1.35rem;
+    }
+
+    .setting-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+        padding: 1.15rem 0;
+    }
+
+    .setting-item-title {
+        font-weight: 900;
+        letter-spacing: -0.01em;
+        font-size: 1.02rem;
+    }
+
+    .setting-item-sub {
+        color: var(--text-muted);
+        font-weight: 600;
+        margin-top: 0.2rem;
+        font-size: 0.92rem;
+    }
+
+    .setting-sep {
+        height: 1px;
+        background: linear-gradient(to right, transparent, var(--border), transparent);
+        opacity: 0.7;
+    }
+
+    /* Toggle */
+    .modern-toggle {
+        position: relative;
+        display: inline-block;
+        width: 56px;
+        height: 32px;
+        flex-shrink: 0;
+    }
+
+    .modern-toggle input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        inset: 0;
+        background-color: var(--border);
+        transition: .25s cubic-bezier(0.4, 0.0, 0.2, 1);
+        border-radius: 999px;
+    }
+
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 24px;
+        width: 24px;
+        left: 4px;
+        top: 4px;
+        background-color: var(--surface);
+        transition: .25s cubic-bezier(0.4, 0.0, 0.2, 1);
+        border-radius: 50%;
+        box-shadow: var(--shadow);
+    }
+
+    .modern-toggle input:checked + .toggle-slider {
+        background-color: var(--primary);
+    }
+
+    .modern-toggle input:checked + .toggle-slider:before {
+        transform: translateX(24px);
+    }
+
+    .modern-toggle input:focus-visible + .toggle-slider {
+        outline: 3px solid var(--primary);
+        outline-offset: 3px;
+    }
+
+    /* Security */
+    .security-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.15rem 0;
+    }
+
+    .security-row-left {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        min-width: 0;
+    }
+
+    .security-badge {
+        width: 44px;
+        height: 44px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--background);
+        color: var(--text-main);
+        flex: 0 0 auto;
+    }
+
+    .security-badge i {
+        width: 18px;
+        height: 18px;
+    }
+
+    .security-title {
+        font-weight: 900;
+        letter-spacing: -0.01em;
+        font-size: 0.98rem;
+    }
+
+    .security-sub {
+        color: var(--text-muted);
+        font-weight: 600;
+        font-size: 0.88rem;
+        margin-top: 0.2rem;
+    }
+
+    .danger-zone {
+        margin-top: 1rem;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        background: var(--background);
+        padding: 1rem;
+    }
+
+    .danger-top {
+        display: grid;
+        gap: 0.35rem;
+    }
+
+    .danger-title {
+        display: inline-flex;
+        gap: 0.5rem;
+        align-items: center;
+        font-weight: 900;
+        color: var(--text-main);
+        font-size: 0.98rem;
+    }
+
+    .danger-title i {
+        width: 18px;
+        height: 18px;
+    }
+
+    .danger-sub {
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    .danger-actions {
+        margin-top: 0.85rem;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    /* FAQ */
+    .faq-list {
+        display: grid;
+        gap: 0.75rem;
+        padding: 1rem 0;
+    }
+
+    .faq-item {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        background: var(--background);
+    }
+
+    .faq-item summary {
+        list-style: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.95rem 1rem;
+        font-weight: 900;
+        color: var(--text-main);
+        font-size: 0.95rem;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .faq-item summary i {
+        width: 18px;
+        height: 18px;
+        color: var(--text-muted);
+        transition: transform 0.25s ease;
+        flex: 0 0 auto;
+    }
+
+    .faq-item[open] summary i {
+        transform: rotate(180deg);
+    }
+
+    .faq-body {
+        padding: 0 1rem 1rem;
+        color: var(--text-muted);
+        font-weight: 600;
+        line-height: 1.65;
+    }
+
+    /* Contact */
+    .contact-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        padding: 1rem 0;
+    }
+
+    .contact-card {
+        display: grid;
+        gap: 0.4rem;
+        padding: 1.15rem;
+        border-radius: var(--radius-xl);
+        border: 1px solid var(--border);
+        background: var(--background);
+        text-decoration: none;
+        color: var(--text-main);
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .contact-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary);
+    }
+
+    .contact-card-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--background);
+        color: var(--secondary);
+        border: 1px solid var(--border);
+    }
+
+    .contact-card-icon.danger {
+        background: var(--background);
+        color: var(--text-main);
+        border-color: var(--border);
+    }
+
+    .contact-card-icon i {
+        width: 18px;
+        height: 18px;
+    }
+
+    .contact-card-title {
+        font-weight: 900;
+        margin-top: 0.2rem;
+        letter-spacing: -0.01em;
+        font-size: 0.98rem;
+    }
+
+    .contact-card-sub {
+        color: var(--text-muted);
+        font-weight: 600;
+        line-height: 1.55;
+    }
+
+    .contact-card-action {
+        margin-top: 0.35rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 800;
+        color: var(--primary);
+    }
+
+    .contact-card-action i {
+        width: 18px;
+        height: 18px;
+    }
+
+    /* Savebar */
+    .settings-savebar {
+        position: sticky;
+        bottom: 0;
+        padding: 1rem 0 1.25rem;
+        margin-top: 1.25rem;
+        background: var(--background);
+        border-top: 1px solid var(--border);
+    }
+
+    .settings-savebar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem 1.15rem;
+        border-radius: var(--radius-xl);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .settings-savebar-title {
+        font-weight: 900;
+        letter-spacing: -0.01em;
+        font-size: 0.98rem;
+    }
+
+    .settings-savebar-sub {
+        color: var(--text-muted);
+        font-weight: 600;
+        font-size: 0.88rem;
+        margin-top: 0.15rem;
+    }
+
+    /* Responsive */
+    @@media (max-width: 991px) {
+        .settings-shell-inner {
+            grid-template-columns: 1fr;
+        }
+
+        .settings-sidebar {
+            border-right: 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .settings-sidebar-inner {
+            position: static;
+        }
+
+        .settings-nav {
+            flex-direction: row;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding-bottom: 0.35rem;
+        }
+
+        .settings-nav-link {
+            white-space: nowrap;
+            flex: 0 0 auto;
+        }
+
+        .settings-content {
+            padding: 1.15rem 1.15rem 0;
+        }
+
+        .contact-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .security-row {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+
+    @@media (max-width: 520px) {
+        .settings-hero-card {
+            align-items: flex-start;
+        }
+
+        .hero-icon {
+            width: 52px;
+            height: 52px;
+        }
+
+        .setting-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<script>
+    function confirmDeleteAccount() {
+        Swal.fire({
+            title: 'Are you absolutely sure?',
+            text: "This action cannot be undone. All your ripples, badges, and history will be permanently deleted.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, delete my account',
+            cancelButtonText: 'Cancel',
+            customClass: {
+                confirmButton: 'btn btn-danger rounded-pill px-4 fw-bold shadow-sm',
+                cancelButton: 'btn btn-outline-secondary rounded-pill px-4 fw-bold ms-3 shadow-sm',
+                popup: 'rounded-4'
+            },
+            buttonsStyling: false
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('deleteAccountForm').submit();
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    });
+</script>

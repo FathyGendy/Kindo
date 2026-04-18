@@ -1,0 +1,664 @@
+@model Kindo.ViewModels.KindoViewModel
+@{
+    ViewData["Title"] = Model.Title;
+
+    var currentUserId = User.Claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var canDelete = User.Identity?.IsAuthenticated == true
+        && !string.IsNullOrEmpty(Model.AuthorId)
+        && string.Equals(Model.AuthorId, currentUserId, StringComparison.Ordinal);
+}
+
+<div class="kindo-detail">
+    <div class="kindo-detail-topbar">
+        <a class="kindo-back" asp-controller="Kindos" asp-action="Feed">
+            <i data-lucide="arrow-left" aria-hidden="true"></i>
+            <span>Back to Feed</span>
+        </a>
+
+        <div class="kindo-top-actions">
+            <a class="btn btn-outline" asp-action="Create" asp-route-parentKindoId="@Model.Id">
+                I Will Do This
+            </a>
+            <a class="btn btn-primary" asp-controller="RippleChain" asp-action="Index" asp-route-kindoId="@Model.Id">
+                View Ripple Chain
+            </a>
+        </div>
+    </div>
+
+    <div class="kindo-detail-grid">
+        <div class="kindo-detail-main">
+        <partial name="_KindoCard" model="Model" />
+
+        @if (Model.ParentKindoId.HasValue)
+        {
+            <div class="kindo-note">
+                <span>
+                    Inspired by
+                    <a asp-controller="Kindos" asp-action="Detail" asp-route-id="@Model.ParentKindoId">a previous ripple</a>.
+                </span>
+            </div>
+        }
+
+        <section class="kindo-comments">
+            <div class="kindo-section-head">
+                <div>
+                    <h2>Ripple Effect</h2>
+                    <p>@Model.Comments.Count comment(s)</p>
+                </div>
+            </div>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="kindo-comment-compose" aria-label="Add a comment">
+                    <div class="kindo-compose-avatar" aria-hidden="true">
+                        <i data-lucide="user"></i>
+                    </div>
+                    <div class="kindo-compose-box">
+                        <input type="text" id="commentText" class="form-control" placeholder="Share your thoughts…" maxlength="500" />
+                        <button type="button" id="commentPostBtn" class="btn btn-primary" onclick="addComment(@Model.Id)">
+                            Post
+                        </button>
+                    </div>
+                </div>
+                <div class="kindo-compose-hint">Be kind and constructive.</div>
+            }
+            else
+            {
+                <div class="kindo-compose-hint">
+                    <a asp-controller="Auth" asp-action="Login">Log in</a> to join the conversation.
+                </div>
+            }
+
+            <div id="commentsList" class="kindo-comment-list">
+                @if (Model.Comments.Count == 0)
+                {
+                    <div class="kindo-empty">
+                        <div class="kindo-empty-icon" aria-hidden="true"><i data-lucide="message-circle"></i></div>
+                        <div class="kindo-empty-title">No comments yet</div>
+                        <div class="kindo-empty-sub">Start the ripple by leaving the first one.</div>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var comment in Model.Comments.OrderByDescending(c => c.CreatedAt))
+                    {
+                        <article class="kindo-comment">
+                            <div class="kindo-comment-avatar" aria-hidden="true">
+                                @if (!string.IsNullOrEmpty(comment.AuthorAvatarUrl))
+                                {
+                                    <img src="@comment.AuthorAvatarUrl" alt="" />
+                                }
+                                else
+                                {
+                                    <i data-lucide="user"></i>
+                                }
+                            </div>
+                            <div class="kindo-comment-body">
+                                <div class="kindo-comment-meta">
+                                    <strong class="kindo-comment-author">@comment.AuthorName</strong>
+                                    <span class="kindo-comment-date">@comment.CreatedAt.ToString("MMM dd, yyyy")</span>
+                                </div>
+                                <p class="kindo-comment-text">@comment.Text</p>
+                            </div>
+                        </article>
+                    }
+                }
+            </div>
+        </section>
+    </div>
+
+        <aside class="kindo-detail-aside" aria-label="Kindo stats and actions">
+            <div class="kindo-sidecard">
+                <div class="kindo-sidecard-hero">
+                    <div class="kindo-sidecard-hero-icon" aria-hidden="true"><i data-lucide="activity"></i></div>
+                    <div>
+                        <div class="kindo-sidecard-title">Ripple Stats</div>
+                        <div class="kindo-sidecard-sub">The impact of this Kindo</div>
+                    </div>
+                </div>
+
+                <div class="kindo-sidecard-body">
+                    <div class="kindo-stat">
+                        <div class="kindo-stat-icon" aria-hidden="true"><i data-lucide="users"></i></div>
+                        <div class="kindo-stat-text">
+                            <div class="kindo-stat-label">Direct ripples</div>
+                            <div class="kindo-stat-value">@Model.ChildCount</div>
+                        </div>
+                    </div>
+
+                    <div class="kindo-stat">
+                        <div class="kindo-stat-icon" aria-hidden="true"><i data-lucide="layers"></i></div>
+                        <div class="kindo-stat-text">
+                            <div class="kindo-stat-label">Chain depth</div>
+                            <div class="kindo-stat-value">@Model.RippleDepth</div>
+                        </div>
+                    </div>
+
+                    <div class="kindo-side-actions">
+                        <a asp-controller="RippleChain" asp-action="Index" asp-route-kindoId="@Model.Id" class="btn btn-primary kindo-wide-btn">
+                            View ripple chain
+                        </a>
+                        <a asp-action="Create" asp-route-parentKindoId="@Model.Id" class="btn btn-outline kindo-wide-btn">
+                            I will do this
+                        </a>
+                    </div>
+
+                    @if (canDelete)
+                    {
+                        <div class="kindo-danger">
+                            <div class="kindo-danger-title">
+                                Danger zone
+                            </div>
+                            <div class="kindo-danger-sub">Deleting removes this Kindo and its ripples.</div>
+
+                            <form id="deleteForm" asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                                <button type="button" onclick="confirmDelete()" class="btn kindo-wide-btn kindo-danger-btn">
+                                    Delete action
+                                </button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .kindo-detail {
+            display: grid;
+            gap: 1.25rem;
+        }
+
+        .kindo-detail-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .kindo-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 800;
+            font-size: 0.92rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            transition: var(--transition);
+        }
+
+        .kindo-back i {
+            width: 16px;
+            height: 16px;
+        }
+
+        .kindo-back:hover {
+            background: #fff;
+            border-color: var(--border);
+            color: var(--text-main);
+        }
+
+        .kindo-top-actions {
+            display: inline-flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .kindo-detail-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 360px;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .kindo-detail-main {
+            min-width: 0;
+            display: grid;
+            gap: 1rem;
+        }
+
+        .kindo-detail-aside {
+            position: sticky;
+            top: 96px;
+            align-self: start;
+        }
+
+        .kindo-note {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            border: 1px solid var(--border);
+            background: rgba(245, 158, 11, 0.06);
+            padding: 0.9rem 1rem;
+            border-radius: 16px;
+            margin-top: 0.1rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .kindo-note i {
+            width: 18px;
+            height: 18px;
+            color: var(--primary);
+            flex: 0 0 auto;
+        }
+
+        .kindo-note a {
+            color: var(--primary-hover);
+            text-decoration: none;
+            border-bottom: 1px dashed rgba(217, 119, 6, 0.45);
+        }
+
+        .kindo-note a:hover {
+            border-bottom-style: solid;
+        }
+
+        .kindo-comments {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.25rem;
+            box-shadow: var(--shadow);
+        }
+
+        .kindo-section-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-bottom: 0.9rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1rem;
+        }
+
+        .kindo-section-head h2 {
+            margin: 0;
+            font-size: 1.15rem;
+            letter-spacing: -0.02em;
+        }
+
+        .kindo-section-head p {
+            margin: 0.25rem 0 0;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .kindo-comment-compose {
+            display: grid;
+            grid-template-columns: 44px 1fr;
+            gap: 0.9rem;
+            align-items: start;
+        }
+
+        .kindo-compose-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+        }
+
+        .kindo-compose-avatar i {
+            width: 18px;
+            height: 18px;
+        }
+
+        .kindo-compose-box {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .kindo-compose-hint {
+            margin: 0.6rem 0 0.25rem;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .kindo-compose-hint a {
+            color: var(--primary-hover);
+            text-decoration: none;
+        }
+
+        .kindo-comment-list {
+            margin-top: 1rem;
+            display: grid;
+            gap: 0.9rem;
+        }
+
+        .kindo-comment {
+            display: grid;
+            grid-template-columns: 36px 1fr;
+            gap: 0.8rem;
+            padding: 0.85rem 0.85rem;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: rgba(17, 24, 39, 0.01);
+        }
+
+        .kindo-comment-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+        }
+
+        .kindo-comment-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .kindo-comment-avatar i {
+            width: 16px;
+            height: 16px;
+        }
+
+        .kindo-comment-meta {
+            display: flex;
+            align-items: baseline;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .kindo-comment-author {
+            font-size: 0.92rem;
+            font-weight: 900;
+        }
+
+        .kindo-comment-date {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .kindo-comment-text {
+            margin: 0.25rem 0 0;
+            white-space: pre-wrap;
+            color: var(--text-main);
+            font-weight: 600;
+            line-height: 1.55;
+        }
+
+        .kindo-empty {
+            border: 1px dashed rgba(107, 114, 128, 0.35);
+            border-radius: 16px;
+            padding: 1.25rem;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.55);
+        }
+
+        .kindo-empty-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 18px;
+            margin: 0 auto 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(59, 130, 246, 0.10);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.18);
+        }
+
+        .kindo-empty-icon i {
+            width: 20px;
+            height: 20px;
+        }
+
+        .kindo-empty-title {
+            font-weight: 900;
+        }
+
+        .kindo-empty-sub {
+            margin-top: 0.25rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .kindo-sidecard {
+            border-radius: 22px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .kindo-sidecard-hero {
+            display: flex;
+            gap: 0.9rem;
+            align-items: center;
+            padding: 1.15rem 1.15rem;
+            background:
+                radial-gradient(700px 300px at 20% 10%, rgba(245, 158, 11, 0.22), transparent 60%),
+                radial-gradient(650px 280px at 80% 25%, rgba(16, 185, 129, 0.14), transparent 60%);
+        }
+
+        .kindo-sidecard-hero-icon { display: none; }
+
+        .kindo-sidecard-title {
+            font-weight: 900;
+            letter-spacing: -0.01em;
+        }
+
+        .kindo-sidecard-sub {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: 0.1rem;
+        }
+
+        .kindo-sidecard-body {
+            padding: 1.15rem 1.15rem 1.2rem;
+            display: grid;
+            gap: 0.9rem;
+        }
+
+        .kindo-stat {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.35rem;
+            align-items: start;
+            padding: 0.9rem;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: rgba(17, 24, 39, 0.01);
+        }
+
+        .kindo-stat-icon { display: none; }
+
+        /* icons removed */
+
+        .kindo-stat-label {
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 900;
+            color: var(--text-muted);
+        }
+
+        .kindo-stat-value {
+            font-size: 1.6rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            margin-top: 0.1rem;
+            color: var(--text-main);
+        }
+
+        .kindo-side-actions {
+            display: grid;
+            gap: 0.65rem;
+            margin-top: 0.2rem;
+        }
+
+        .kindo-wide-btn {
+            width: 100%;
+            justify-content: center;
+            border-radius: 14px;
+            padding: 0.85rem 1rem;
+            font-weight: 800;
+        }
+
+        .kindo-danger {
+            margin-top: 0.25rem;
+            padding: 1rem;
+            border-radius: 18px;
+            border: 1px solid rgba(239, 68, 68, 0.20);
+            background: rgba(239, 68, 68, 0.06);
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .kindo-danger-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 900;
+            color: #ef4444;
+        }
+
+        .kindo-danger-title i {
+            width: 18px;
+            height: 18px;
+        }
+
+        .kindo-danger-sub {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .kindo-danger-btn {
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        .kindo-danger-btn:hover {
+            background: rgba(239, 68, 68, 0.10);
+        }
+
+        @@media (max-width: 1024px) {
+            .kindo-detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .kindo-detail-aside {
+                position: static;
+            }
+
+            .kindo-detail-topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .kindo-top-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+
+        @@media (max-width: 520px) {
+            .kindo-compose-box {
+                grid-template-columns: 1fr;
+            }
+
+            .kindo-top-actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        function confirmDelete() {
+            Swal.fire({
+                title: 'Delete this Kindo?',
+                text: 'This action cannot be undone.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#EF4444',
+                cancelButtonColor: '#6B7280',
+                confirmButtonText: 'Delete',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('deleteForm').submit();
+                }
+            });
+        }
+
+        async function addComment(id) {
+            const input = document.getElementById('commentText');
+            const btn = document.getElementById('commentPostBtn');
+            const text = (input?.value || '').trim();
+            if (!text) return;
+
+            if (btn) btn.disabled = true;
+
+            try {
+                const response = await fetch(`/api/kindos/${id}/comments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(text)
+                });
+
+                if (response.ok) {
+                    window.location.reload();
+                    return;
+                }
+
+                Swal.fire({
+                    title: 'Could not post',
+                    text: 'Please try again.',
+                    icon: 'error',
+                    confirmButtonColor: '#F59E0B'
+                });
+            } catch (err) {
+                console.error(err);
+                Swal.fire({
+                    title: 'Network error',
+                    text: 'Please check your connection and try again.',
+                    icon: 'error',
+                    confirmButtonColor: '#F59E0B'
+                });
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const input = document.getElementById('commentText');
+            if (!input) return;
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addComment(@Model.Id);
+                }
+            });
+        });
+    </script>
+}

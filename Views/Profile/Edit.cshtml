@@ -1,0 +1,117 @@
+@model Kindo.ViewModels.EditProfileViewModel
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<div class="card" style="max-width: 600px; margin: 2rem auto;">
+    <h2 class="mb-4">Edit Profile</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div style="background: rgba(5,150,105,0.1); color: #059669; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-weight: 600; font-size: 0.9rem;">
+            @TempData["Success"]
+        </div>
+    }
+
+    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+        <div class="form-group" style="text-align: center; margin-bottom: 2rem;">
+            <label class="form-label" style="display: block; margin-bottom: 1rem;">Profile Image</label>
+            <div style="position: relative; width: 120px; height: 120px; margin: 0 auto 1rem;">
+                <div id="avatar-preview-container" style="width: 120px; height: 120px; border-radius: 50%; overflow: hidden; border: 3px solid var(--border); background: var(--background); display: flex; align-items: center; justify-content: center;">
+                    @if (!string.IsNullOrEmpty(Model.CurrentAvatarUrl))
+                    {
+                        <img id="avatar-preview" src="@Model.CurrentAvatarUrl" style="width: 100%; height: 100%; object-fit: cover;" />
+                    }
+                    else
+                    {
+                        <i data-lucide="user" id="avatar-placeholder" style="width: 48px; height: 48px; color: #cbd5e1;"></i>
+                        <img id="avatar-preview" src="" style="width: 100%; height: 100%; object-fit: cover; display: none;" />
+                    }
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.5rem; justify-content: center; align-items: center; flex-wrap: wrap;">
+                <label for="ProfileImage" class="btn btn-outline" style="cursor: pointer; font-size: 0.85rem; margin: 0;">
+                    <i data-lucide="camera" style="width: 16px; height: 16px;"></i> Choose Image
+                </label>
+                <input type="file" id="ProfileImage" name="ProfileImage" accept="image/*" style="display: none;" onchange="previewAvatar(this)" />
+                @if (!string.IsNullOrEmpty(Model.CurrentAvatarUrl) && Model.CurrentAvatarUrl.StartsWith("/uploads/"))
+                {
+                    <button type="button" class="btn btn-outline" style="font-size: 0.85rem; color: #DC2626; border-color: #fca5a5;" onclick="removeAvatar()">
+                        <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i> Remove
+                    </button>
+                }
+            </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 1.5rem 0;" />
+
+        <div class="form-group">
+            <label asp-for="DisplayName" class="form-label">Display Name</label>
+            <input asp-for="DisplayName" class="form-control" />
+            <span asp-validation-for="DisplayName" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Bio" class="form-label">Bio</label>
+            <textarea asp-for="Bio" class="form-control" rows="3" placeholder="Tell the community a little about yourself..."></textarea>
+            <span asp-validation-for="Bio" class="text-danger"></span>
+        </div>
+
+        <div class="row d-flex gap-3">
+            <div class="form-group flex-1" style="flex: 1;">
+                <label asp-for="City" class="form-label">City</label>
+                <input asp-for="City" class="form-control" />
+            </div>
+            <div class="form-group flex-1" style="flex: 1;">
+                <label asp-for="Country" class="form-label">Country</label>
+                <input asp-for="Country" class="form-control" />
+            </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 2rem 0;" />
+
+        <div class="d-flex justify-content-end gap-3">
+            <a href="javascript:history.back()" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+    </form>
+</div>
+
+<form id="removeAvatarForm" asp-controller="Profile" asp-action="RemoveAvatar" method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function previewAvatar(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var preview = document.getElementById('avatar-preview');
+                    var placeholder = document.getElementById('avatar-placeholder');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                    if (placeholder) placeholder.style.display = 'none';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removeAvatar() {
+            Swal.fire({
+                title: 'Remove Profile Image?',
+                text: 'This will remove your current profile picture.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#DC2626',
+                cancelButtonColor: '#6B7280',
+                confirmButtonText: 'Yes, remove it'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('removeAvatarForm').submit();
+                }
+            });
+        }
+    </script>
+}
